@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignalArc — Temporal Competitive Intelligence</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #09090b;
+      --surface: rgba(17, 17, 20, 0.9);
+      --surface-solid: #0f0f12;
+      --surface-accent: rgba(12, 22, 20, 0.92);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --emerald: #10b981;
+      --emerald-soft: #34d399;
+      --indigo: #6366f1;
+      --indigo-soft: #a5b4fc;
+      --amber-soft: #fcd34d;
+      --rose-soft: #fda4af;
+      --sky-soft: #7dd3fc;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 15% 0%, rgba(16, 185, 129, 0.09) 0px, transparent 45%),
+        radial-gradient(at 85% 0%, rgba(99, 102, 241, 0.09) 0px, transparent 45%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .hidden { display: none !important; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(39, 39, 42, 0.85);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #d4d4d8;
+      white-space: nowrap;
+    }
+
+    .pill-cloud {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: var(--emerald-soft);
+    }
+
+    .pill-local {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: var(--amber-soft);
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: #27272a;
+      border-color: #3f3f46;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .btn-ghost:hover:not(:disabled) { background: #3f3f46; }
+
+    .btn-emerald-soft {
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: var(--emerald-soft);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .btn-emerald-soft:hover:not(:disabled) { background: rgba(16, 185, 129, 0.24); }
+
+    .btn-indigo-soft {
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(99, 102, 241, 0.14);
+      border-color: rgba(99, 102, 241, 0.38);
+      color: var(--indigo-soft);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .btn-indigo-soft:hover:not(:disabled) { background: rgba(99, 102, 241, 0.24); }
+
+    .btn-primary {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--emerald);
+      color: #052e16;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--emerald-soft); }
+
+    .btn-indigo {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--indigo);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-indigo:hover:not(:disabled) { background: #818cf8; }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .btn-link:hover { color: #fff; }
+
+    /* Banner */
+    .banner {
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #e4e4e7;
+    }
+    .banner-success {
+      background: rgba(16, 185, 129, 0.11);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: var(--emerald-soft);
+    }
+    .banner-error {
+      background: rgba(244, 63, 94, 0.11);
+      border-color: rgba(244, 63, 94, 0.38);
+      color: var(--rose-soft);
+    }
+
+    /* Glass Panels */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card-accent {
+      background: var(--surface-accent);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.08), 0 18px 40px -22px rgba(16, 185, 129, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card-flex {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Intake */
+    .intake-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .intake-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .intake-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .intake-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr 200px;
+      gap: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-solid);
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      padding: 9px 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(16, 185, 129, 0.65);
+    }
+
+    textarea {
+      resize: vertical;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Comparison Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+    .eyebrow-emerald { color: var(--emerald-soft); }
+    .eyebrow-indigo { color: var(--indigo-soft); }
+
+    .card h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .card h2.muted { color: #d4d4d8; }
+
+    .chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .chip-emerald {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--emerald-soft);
+    }
+
+    .chip-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Progress Bar */
+    .conf-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .conf-row-emerald { color: #6ee7b7; }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #18181b;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #71717a;
+      transition: width 0.45s ease;
+    }
+    .bar-fill-emerald { background: var(--emerald-soft); }
+
+    /* Headlines & Body */
+    .headline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .headline-row h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .move-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #a1a1aa;
+    }
+    .move-text-bright { color: #e4e4e7; }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .section-label-emerald { color: rgba(52, 211, 153, 0.9); }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #a1a1aa;
+    }
+    .bullet-list-bright { color: #e4e4e7; }
+    .bullet-list li { margin-bottom: 4px; }
+
+    .cite-list {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+    .cite-list-bright { color: #e4e4e7; }
+    .cite-list li { margin-bottom: 4px; }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .divider {
+      padding-top: 14px;
+      border-top: 1px solid rgba(39, 39, 42, 0.85);
+    }
+    .divider-emerald {
+      border-top-color: rgba(16, 185, 129, 0.22);
+    }
+
+    /* Threat Badges */
+    .threat-badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #3f3f46;
+      background: #27272a;
+      color: #d4d4d8;
+      white-space: nowrap;
+    }
+    .threat-critical {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: var(--rose-soft);
+    }
+    .threat-high {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--amber-soft);
+    }
+    .threat-medium {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: rgba(14, 165, 233, 0.4);
+      color: var(--sky-soft);
+    }
+
+    /* Reflect Box */
+    details.reflect-box {
+      background: #0a0a0d;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+    details.reflect-box summary {
+      font-size: 12px;
+      font-weight: 500;
+      color: #d4d4d8;
+      cursor: pointer;
+    }
+    details.reflect-box p {
+      margin: 8px 0 0;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+    }
+
+    /* Bottom Grid */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 16px;
+    }
+
+    .bottom-card h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .sub-text {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .timeline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .timeline-scroll {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .mem-card {
+      border-radius: 10px;
+      border: 1px solid #27272a;
+      background: rgba(9, 9, 11, 0.72);
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .mem-card-corr {
+      border-color: rgba(99, 102, 241, 0.45);
+      background: rgba(99, 102, 241, 0.11);
+    }
+
+    .mem-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .mem-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #27272a;
+      color: #a1a1aa;
+      text-transform: uppercase;
+    }
+    .mem-tag-corr {
+      background: rgba(99, 102, 241, 0.25);
+      color: var(--indigo-soft);
+    }
+    .mem-date {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+    .mem-body {
+      margin: 0;
+      color: #e4e4e7;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 960px) {
+      .intake-grid, .compare-grid, .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="header">
+      <div class="brand">
+        <div class="logo-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;display:block;">
+            <path d="M3 17l6-6 4 4 8-8"></path>
+            <circle cx="21" cy="7" r="2" fill="#34d399"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>SignalArc</h1>
+          <p>Temporal Competitive Intelligence powered by Hindsight</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="modeBadge" class="pill mono">CHECKING...</span>
+        <span id="countBadge" class="pill mono">0 memories</span>
+        <button id="seedBtn" class="btn-ghost" onclick="seedTimeline()">1. Seed 6-Mo Timeline</button>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="banner hidden"></div>
+
+    <section class="card">
+      <div class="intake-top">
+        <span class="intake-label">Live Signal Intake</span>
+        <div class="intake-buttons">
+          <button class="btn-emerald-soft" onclick="loadDemoTrigger(true)">2. Trigger Dec 18 Clue &amp; Compare</button>
+          <button class="btn-indigo-soft" onclick="prefillCorrection()">3. Load Analyst Correction</button>
+        </div>
+      </div>
+
+      <div class="intake-grid">
+        <input id="competitorInput" value="VeloScale" aria-label="Competitor" />
+        <input id="signalInput" placeholder="Paste a breaking competitor clue (job post, pricing change, changelog)..." />
+        <button id="analyzeBtn" class="btn-primary" onclick="runAnalyze()">Analyze Side-by-Side</button>
+      </div>
+    </section>
+
+    <section class="compare-grid">
+
+      <article class="card card-flex">
+        <div class="stack">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow mono">Baseline Control</span>
+              <h2 class="muted">Stateless AI (No Memory)</h2>
+            </div>
+            <span id="statelessModel" class="chip mono">idle</span>
+          </div>
+
+          <div>
+            <div class="conf-row">
+              <span>Confidence</span>
+              <span id="statelessConfText" class="mono">—</span>
+            </div>
+            <div class="bar-track">
+              <div id="statelessConfBar" class="bar-fill"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="headline-row">
+              <h3 id="statelessHeadline">Waiting for signal...</h3>
+              <span id="statelessThreat" class="threat-badge mono hidden"></span>
+            </div>
+            <p id="statelessMove" class="move-text">
+              Click <strong>2. Trigger Dec 18 Clue &amp; Compare</strong> to see what a standard LLM concludes from one isolated event.
+            </p>
+          </div>
+
+          <div>
+            <div class="section-label">Historical Citations</div>
+            <ul id="statelessCitations" class="cite-list">
+              <li>None (no memory access)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="divider">
+          <div class="section-label">Suggested Actions</div>
+          <ul id="statelessMoves" class="bullet-list"></ul>
+        </div>
+      </article>
+
+      <article class="card-accent card-flex">
+        <div class="stack">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow eyebrow-emerald mono">Hindsight Memory Active</span>
+              <h2>SignalArc (6-Month Recall)</h2>
+            </div>
+            <div class="chip-group">
+              <span id="recalledPill" class="chip chip-emerald mono hidden"></span>
+              <span id="hindsightModel" class="chip mono">idle</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="conf-row conf-row-emerald">
+              <span>Confidence</span>
+              <span id="hindsightConfText" class="mono">—</span>
+            </div>
+            <div class="bar-track">
+              <div id="hindsightConfBar" class="bar-fill bar-fill-emerald"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="headline-row">
+              <h3 id="hindsightHeadline">Waiting for signal...</h3>
+              <span id="hindsightThreat" class="threat-badge mono hidden"></span>
+            </div>
+            <p id="hindsightMove" class="move-text move-text-bright">
+              SignalArc recalls historical pricing, hiring, product, and loss signals plus analyst corrections to predict strategic moves early.
+            </p>
+          </div>
+
+          <div>
+            <div class="section-label section-label-emerald">Dated Evidence Recalled</div>
+            <ul id="hindsightCitations" class="cite-list cite-list-bright"></ul>
+          </div>
+        </div>
+
+        <div class="divider divider-emerald">
+          <div class="section-label section-label-emerald">Recommended Counter-Moves</div>
+          <ul id="hindsightMoves" class="bullet-list bullet-list-bright"></ul>
+
+          <details class="reflect-box">
+            <summary>View raw Hindsight reflect() synthesis</summary>
+            <p id="reflectText" class="mono">No synthesis run yet.</p>
+          </details>
+        </div>
+      </article>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="card bottom-card stack">
+        <div>
+          <span class="eyebrow eyebrow-indigo mono">Closed-Loop Learning</span>
+          <h3>Teach SignalArc (Analyst Correction)</h3>
+          <p class="sub-text">Writes directly into Hindsight so the very next brief adapts immediately.</p>
+        </div>
+
+        <select id="verdictSelect" aria-label="Verdict">
+          <option value="corrected">CORRECTED — Override assumption with field intel</option>
+          <option value="validated">VALIDATED — Confirm this pattern is real</option>
+          <option value="rejected">REJECTED — Mark signal as noise</option>
+        </select>
+
+        <textarea id="feedbackInput" rows="3" placeholder="e.g., Ignore HIPAA healthcare—field calls confirm VeloScale targets RBI-regulated Indian fintechs first..."></textarea>
+
+        <button id="feedbackBtn" class="btn-indigo" onclick="submitFeedback()">Save Lesson to Hindsight &amp; Re-Analyze</button>
+      </div>
+
+      <div class="card bottom-card">
+        <div class="timeline-head">
+          <div>
+            <span class="eyebrow mono">Persistent Store</span>
+            <h3>Memory Timeline</h3>
+          </div>
+          <button class="btn-link" onclick="refreshTimeline()">Refresh</button>
+        </div>
+
+        <div id="timelineList" class="timeline-scroll">
+          <p class="sub-text">No memories loaded yet.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let presets = {};
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]
+      ));
+    }
+
+    function showBanner(msg, type = 'info') {
+      const el = document.getElementById('statusBanner');
+      const cls = type === 'success' ? 'banner-success' : (type === 'error' ? 'banner-error' : '');
+      el.className = `banner ${cls}`.trim();
+      el.textContent = msg;
+    }
+
+    function threatClass(level) {
+      const l = String(level || '').toLowerCase();
+      if (l === 'critical') return 'threat-badge threat-critical mono';
+      if (l === 'high') return 'threat-badge threat-high mono';
+      if (l === 'medium') return 'threat-badge threat-medium mono';
+      return 'threat-badge mono';
+    }
+
+    function setList(id, items, fallback) {
+      const el = document.getElementById(id);
+      if (!items || !items.length) {
+        el.innerHTML = `<li style="color:#71717a;">${esc(fallback)}</li>`;
+        return;
+      }
+      el.innerHTML = items.map(item => `<li>${esc(item)}</li>`).join('');
+    }
+
+    function renderCard(prefix, payload) {
+      const brief = payload?.brief || {};
+      const pct = Math.max(0, Math.min(100, Math.round((Number(brief.confidence) || 0) * 100)));
+      document.getElementById(`${prefix}Model`).textContent = payload?.model || 'n/a';
+      document.getElementById(`${prefix}ConfText`).textContent = `${pct}%`;
+      document.getElementById(`${prefix}ConfBar`).style.width = `${pct}%`;
+      document.getElementById(`${prefix}Headline`).textContent = brief.headline || '—';
+      document.getElementById(`${prefix}Move`).textContent = brief.predicted_move || '—';
+
+      const threat = document.getElementById(`${prefix}Threat`);
+      threat.textContent = brief.threat_level || 'unknown';
+      threat.className = threatClass(brief.threat_level);
+
+      setList(`${prefix}Citations`, brief.evidence_citations, 'None (no historical memory)');
+      setList(`${prefix}Moves`, brief.counter_moves, 'No actions suggested.');
+    }
+
+    async function apiJson(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
+      return data;
+    }
+
+    async function refreshStatus() {
+      const h = await apiJson('/health');
+      const badge = document.getElementById('modeBadge');
+      const llmNote = h.mock_llm ? ' · MOCK LLM' : '';
+      if (h.hindsight_mode === 'cloud') {
+        badge.textContent = `HINDSIGHT CLOUD · ${h.hindsight_bank}${llmNote}`;
+        badge.className = 'pill pill-cloud mono';
+      } else {
+        badge.textContent = `LOCAL DEMO MODE${llmNote}`;
+        badge.className = 'pill pill-local mono';
+      }
+    }
+
+    async function refreshTimeline() {
+      try {
+        const data = await apiJson('/api/timeline');
+        document.getElementById('countBadge').textContent = `${data.count} memories`;
+        const container = document.getElementById('timelineList');
+        if (!data.items || !data.items.length) {
+          container.innerHTML = '<p class="sub-text">No memories yet. Click "1. Seed 6-Mo Timeline".</p>';
+          return;
+        }
+        container.innerHTML = data.items.map(item => {
+          const isCorr = item.context === 'analyst_correction' || String(item.text).includes('ANALYST');
+          const cardCls = isCorr ? 'mem-card mem-card-corr' : 'mem-card';
+          const tagHtml = isCorr
+            ? '<span class="mem-tag mem-tag-corr mono">CORRECTION</span>'
+            : `<span class="mem-tag mono">${esc(item.metadata?.category || item.type || 'signal')}</span>`;
+          return `
+            <div class="${cardCls}">
+              <div class="mem-top">
+                ${tagHtml}
+                <span class="mem-date mono">${esc(item.timestamp || '')}</span>
+              </div>
+              <p class="mem-body">${esc(item.text || '')}</p>
+            </div>`;
+        }).join('');
+      } catch (e) {
+        showBanner(e.message, 'error');
+      }
+    }
+
+    async function seedTimeline() {
+      const btn = document.getElementById('seedBtn');
+      btn.disabled = true;
+      btn.textContent = 'Seeding...';
+      try {
+        const data = await apiJson('/api/seed', { method: 'POST' });
+        showBanner(`Seeded ${data.seeded_count} historical signals into ${data.mode} memory.`, 'success');
+        await refreshTimeline();
+      } catch (e) {
+        showBanner(e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '1. Seed 6-Mo Timeline';
+      }
+    }
+
+    function loadDemoTrigger(autoRun = false) {
+      const t = presets.demo_trigger_signal;
+      if (t) {
+        document.getElementById('competitorInput').value = t.competitor;
+        document.getElementById('signalInput').value = t.summary;
+      }
+      if (autoRun) runAnalyze();
+    }
+
+    function prefillCorrection() {
+      const c = presets.demo_analyst_correction;
+      if (c) {
+        document.getElementById('verdictSelect').value = c.verdict || 'corrected';
+        document.getElementById('feedbackInput').value = c.correction_note;
+        showBanner('Loaded analyst correction below — click "Save Lesson to Hindsight & Re-Analyze" to demo live learning.', 'info');
+      }
+    }
+
+    async function runAnalyze() {
+      const competitor = document.getElementById('competitorInput').value.trim() || 'VeloScale';
+      const latest_signal = document.getElementById('signalInput').value.trim();
+      if (!latest_signal) {
+        showBanner('Enter a clue or click "2. Trigger Dec 18 Clue & Compare" first.', 'error');
+        return;
+      }
+      const btn = document.getElementById('analyzeBtn');
+      btn.disabled = true;
+      btn.textContent = 'Comparing...';
+      try {
+        const data = await apiJson('/api/analyze', {
+          method: 'POST',
+          body: JSON.stringify({ competitor, latest_signal }),
+        });
+        renderCard('stateless', data.stateless);
+        renderCard('hindsight', data.with_hindsight);
+        const pill = document.getElementById('recalledPill');
+        pill.textContent = `${data.with_hindsight.recalled_count} recalled`;
+        pill.classList.remove('hidden');
+        document.getElementById('reflectText').textContent = data.with_hindsight.reflect_summary || '';
+        showBanner(`Analysis complete (${data.hindsight_mode} mode).`, 'success');
+      } catch (e) {
+        showBanner(e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analyze Side-by-Side';
+      }
+    }
+
+    async function submitFeedback() {
+      const note = document.getElementById('feedbackInput').value.trim();
+      if (!note) {
+        showBanner('Type a correction or click "3. Load Analyst Correction".', 'error');
+        return;
+      }
+      const btn = document.getElementById('feedbackBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving & Re-Analyzing...';
+      try {
+        await apiJson('/api/feedback', {
+          method: 'POST',
+          body: JSON.stringify({
+            competitor: document.getElementById('competitorInput').value.trim() || 'VeloScale',
+            verdict: document.getElementById('verdictSelect').value,
+            correction_note: note,
+          }),
+        });
+        await refreshTimeline();
+        if (document.getElementById('signalInput').value.trim()) {
+          await runAnalyze();
+          showBanner('Analyst correction persisted to Hindsight and SignalArc brief updated.', 'success');
+        } else {
+          showBanner('Analyst correction saved to Hindsight memory.', 'success');
+        }
+      } catch (e) {
+        showBanner(e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Lesson to Hindsight & Re-Analyze';
+      }
+    }
+
+    (async () => {
+      try {
+        await refreshStatus();
+        presets = await apiJson('/api/demo-presets');
+        await refreshTimeline();
+      } catch (e) {
+        showBanner(`Startup check failed: ${e.message}`, 'error');
+      }
+    })();
+  </script>
+</body>
+</html>

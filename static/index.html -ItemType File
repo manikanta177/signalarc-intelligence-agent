@@ -1,0 +1,9 @@
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_PRIMARY_MODEL=openai/gpt-oss-120b
+GROQ_FALLBACK_MODEL=openai/gpt-oss-20b
+
+# Flip to "cloud" once you paste your key from Hindsight Cloud's Connect tab
+HINDSIGHT_MODE=local_demo
+HINDSIGHT_BASE_URL=https://api.hindsight.ai
+HINDSIGHT_API_KEY=your_hindsight_api_key_here
+HINDSIGHT_BANK_ID=signalarc-veloscale

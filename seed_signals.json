@@ -1,0 +1,97 @@
+{
+  "timeline_signals": [
+    {
+      "id": "sig-01",
+      "competitor": "VeloScale",
+      "timestamp": "2026-06-15",
+      "category": "pricing",
+      "source": "Pricing page diff",
+      "summary": "Silently raised Pro tier from $49 to $79 per seat and removed annual prepay discounts on monthly SMB bundles."
+    },
+    {
+      "id": "sig-02",
+      "competitor": "VeloScale",
+      "timestamp": "2026-07-08",
+      "category": "product",
+      "source": "Release notes v4.2",
+      "summary": "Shipped granular RBAC audit logs and read-only compliance export APIs with zero social media announcement."
+    },
+    {
+      "id": "sig-03",
+      "competitor": "VeloScale",
+      "timestamp": "2026-07-29",
+      "category": "hiring",
+      "source": "LinkedIn leadership update",
+      "summary": "Replaced PLG-focused Head of Growth with an enterprise VP of Sales who previously closed multi-year Fortune 500 cloud contracts."
+    },
+    {
+      "id": "sig-04",
+      "competitor": "VeloScale",
+      "timestamp": "2026-08-19",
+      "category": "messaging",
+      "source": "Homepage copy snapshot",
+      "summary": "Hero headline changed from 'Built for fast-moving dev teams' to 'Mission-critical reliability at regulated scale.'"
+    },
+    {
+      "id": "sig-05",
+      "competitor": "VeloScale",
+      "timestamp": "2026-09-04",
+      "category": "security",
+      "source": "Engineering blog",
+      "summary": "Published an architecture deep-dive on SOC 2 Type II readiness, immutable logging, and EU/India regional data residency."
+    },
+    {
+      "id": "sig-06",
+      "competitor": "VeloScale",
+      "timestamp": "2026-09-23",
+      "category": "partnership",
+      "source": "Press release",
+      "summary": "Signed a systems-integrator referral partnership with a regional consultancy specializing in mid-market banking migrations."
+    },
+    {
+      "id": "sig-07",
+      "competitor": "VeloScale",
+      "timestamp": "2026-10-14",
+      "category": "sales_intel",
+      "source": "Internal CRM loss note",
+      "summary": "Lost a $180K 2-year fintech evaluation to VeloScale after they waived $45K in migration/onboarding fees to lock in the logo."
+    },
+    {
+      "id": "sig-08",
+      "competitor": "VeloScale",
+      "timestamp": "2026-11-03",
+      "category": "product",
+      "source": "Developer changelog",
+      "summary": "Deprecated lightweight hobby webhook connectors in favor of Terraform provider modules and SAML/SCIM enterprise provisioning."
+    },
+    {
+      "id": "sig-09",
+      "competitor": "VeloScale",
+      "timestamp": "2026-11-24",
+      "category": "hiring",
+      "source": "Careers page",
+      "summary": "Opened a Commercial Legal Counsel role requiring experience in MSA redlining, HIPAA BAAs, and enterprise procurement security questionnaires."
+    },
+    {
+      "id": "sig-10",
+      "competitor": "VeloScale",
+      "timestamp": "2026-12-07",
+      "category": "pricing",
+      "source": "Pricing page diff",
+      "summary": "Added a 'Contact Sales' gate for dedicated VPC deployments and custom 99.99% SLA tiers."
+    }
+  ],
+  "demo_trigger_signal": {
+    "competitor": "VeloScale",
+    "timestamp": "2026-12-18",
+    "category": "hiring",
+    "source": "Careers page + Docs footer",
+    "summary": "Quietly posted 3 Senior Enterprise Solution Engineer roles in Hyderabad, London, and Austin, alongside a 'Private VPC Early Access' link added to the docs footer."
+  },
+  "demo_analyst_correction": {
+    "competitor": "VeloScale",
+    "verdict": "corrected",
+    "timestamp": "2026-12-18",
+    "correction_note": "Deprioritize HIPAA healthcare assumptions—field calls confirm VeloScale is targeting RBI-regulated Indian fintechs and UK digital banks first in Q1 2027, using zero-cost onboarding as their wedge."
+  }
+}
