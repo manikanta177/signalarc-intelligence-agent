@@ -3,956 +3,2787 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SignalArc — Temporal Competitive Intelligence</title>
+  <title>SignalArc — Neural Competitive Intelligence</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
 
     :root {
-      --bg: #09090b;
-      --surface: rgba(17, 17, 20, 0.9);
-      --surface-solid: #0f0f12;
-      --surface-accent: rgba(12, 22, 20, 0.92);
+      --bg: #05080f;
+      --surface: rgba(11, 17, 29, 0.74);
+      --surface-solid: #0b111e;
+      --surface-2: rgba(255, 255, 255, 0.038);
+      --surface-3: rgba(255, 255, 255, 0.068);
       --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text: #f4f4f5;
-      --text-muted: #a1a1aa;
-      --text-dim: #71717a;
+      --border-hi: rgba(255, 255, 255, 0.19);
+
+      --text: #f3f7ff;
+      --text-2: #a9b8cc;
+      --text-3: #68788f;
+
       --emerald: #10b981;
-      --emerald-soft: #34d399;
-      --indigo: #6366f1;
-      --indigo-soft: #a5b4fc;
-      --amber-soft: #fcd34d;
-      --rose-soft: #fda4af;
-      --sky-soft: #7dd3fc;
+      --emerald-hi: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.13);
+      --emerald-line: rgba(52, 211, 153, 0.42);
+
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.13);
+      --cyan-line: rgba(34, 211, 238, 0.4);
+
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --violet-line: rgba(167, 139, 250, 0.46);
+
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+
+      --slate: #94a3b8;
+
+      --radius: 20px;
+      --radius-sm: 12px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(at 15% 0%, rgba(16, 185, 129, 0.09) 0px, transparent 45%),
-        radial-gradient(at 85% 0%, rgba(99, 102, 241, 0.09) 0px, transparent 45%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
-    }
-
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      overflow-x: hidden;
     }
 
     .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 
-    .container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 24px 20px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+    /* ================= AMBIENT BACKGROUND ================= */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
     }
 
-    /* Header */
-    .header {
+    .aurora {
+      position: fixed;
+      inset: -15%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.28;
+      animation: auroraFloat 20s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 560px; height: 560px;
+      top: -90px; left: -80px;
+      background: radial-gradient(circle, #10b981, transparent 70%);
+    }
+    .orb-2 {
+      width: 540px; height: 540px;
+      top: 18%; right: -120px;
+      background: radial-gradient(circle, #06b6d4, transparent 70%);
+      animation-duration: 24s;
+      animation-delay: -7s;
+    }
+    .orb-3 {
+      width: 480px; height: 480px;
+      bottom: -110px; left: 34%;
+      background: radial-gradient(circle, #7c3aed, transparent 70%);
+      opacity: 0.2;
+      animation-duration: 27s;
+      animation-delay: -12s;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    @keyframes auroraFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(42px, 32px) scale(1.07); }
+      100% { transform: translate(-34px, -22px) scale(0.95); }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
+
+    /* ================= LAYOUT & TOP BAR ================= */
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 12px 24px;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(39, 39, 42, 0.85);
+      gap: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
+      cursor: pointer;
     }
-
-    .logo-box {
+    .brand-orb {
       width: 38px;
       height: 38px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(34, 211, 238, 0.18));
+      border: 1px solid var(--emerald-line);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.24);
+    }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-title span {
+      background: linear-gradient(90deg, var(--emerald-hi), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+    /* Sliding Nav */
+    .nav-wrap {
+      position: relative;
       display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+    }
+    .nav-pill {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(34, 211, 238, 0.18));
+      border: 1px solid rgba(52, 211, 153, 0.44);
+      transition: transform 0.36s var(--ease), width 0.36s var(--ease);
+      pointer-events: none;
+    }
+    .nav-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 7px 17px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+    .nav-btn:hover { color: #fff; }
+    .nav-btn.active { color: #ecfdf5; }
+
+    .count-chip {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-2);
+    }
+    .nav-btn.active .count-chip { background: rgba(52, 211, 153, 0.26); color: #d1fae5; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .status-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .status-pill.live { border-color: var(--emerald-line); background: var(--emerald-soft); color: #a7f3d0; }
+    .status-pill.local { border-color: rgba(251, 191, 36, 0.4); background: var(--amber-soft); color: #fde68a; }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
+    .dot.live { background: var(--emerald-hi); box-shadow: 0 0 10px var(--emerald-hi); animation: blink 2s ease-in-out infinite; }
+    .dot.local { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* ================= BUTTONS & RIPPLE ================= */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border-hi);
+      border-radius: 12px;
+      padding: 9px 15px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      gap: 7px;
+      white-space: nowrap;
+      transition: transform 0.18s var(--ease), background 0.2s, border-color 0.2s, box-shadow 0.25s;
     }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.3); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 19px;
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+      color: #031512;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399 0%, #22d3ee 100%);
+      box-shadow: 0 12px 30px rgba(34, 211, 238, 0.36);
     }
 
-    .brand p {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
+    .btn-violet {
+      border: none;
+      background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+      color: #0f0524;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(139, 92, 246, 0.3);
     }
+    .btn-violet:hover:not(:disabled) { box-shadow: 0 12px 28px rgba(167, 139, 250, 0.42); filter: brightness(1.06); }
 
-    .header-actions {
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.38);
+      pointer-events: none;
+      animation: rippleExpand 0.55s ease-out forwards;
+    }
+    @keyframes rippleExpand { to { transform: scale(4); opacity: 0; } }
+
+    .spinner {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(3, 21, 18, 0.25);
+      border-top-color: #031512;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ================= MAIN CONTAINER & GLASS CARDS ================= */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 26px 22px 72px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .view-enter { animation: fadeUp 0.42s var(--ease) both; }
+    .stagger-1 { animation: fadeUp 0.5s var(--ease) 0.05s both; }
+    .stagger-2 { animation: fadeUp 0.5s var(--ease) 0.11s both; }
+    .stagger-3 { animation: fadeUp 0.5s var(--ease) 0.17s both; }
+    .stagger-4 { animation: fadeUp 0.5s var(--ease) 0.23s both; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.26s ease, box-shadow 0.26s ease;
     }
 
     .pill {
-      padding: 5px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11px;
-      border: 1px solid #3f3f46;
-      background: #18181b;
-      color: #d4d4d8;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-2);
       white-space: nowrap;
     }
+    .pill.emerald { border-color: var(--emerald-line); background: var(--emerald-soft); color: #6ee7b7; }
+    .pill.cyan { border-color: var(--cyan-line); background: var(--cyan-soft); color: #67e8f9; }
+    .pill.violet { border-color: var(--violet-line); background: var(--violet-soft); color: #d8b4fe; }
+    .pill.amber { border-color: rgba(251, 191, 36, 0.42); background: var(--amber-soft); color: #fde68a; }
+    .pill.rose { border-color: rgba(251, 113, 133, 0.45); background: var(--rose-soft); color: #fda4af; }
 
-    .pill-cloud {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.38);
-      color: var(--emerald-soft);
-    }
-
-    .pill-local {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.38);
-      color: var(--amber-soft);
-    }
-
-    /* Buttons */
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-ghost {
-      padding: 7px 12px;
-      border-radius: 9px;
-      background: #27272a;
-      border-color: #3f3f46;
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 500;
-    }
-    .btn-ghost:hover:not(:disabled) { background: #3f3f46; }
-
-    .btn-emerald-soft {
-      padding: 6px 12px;
-      border-radius: 9px;
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.38);
-      color: var(--emerald-soft);
-      font-size: 12px;
-      font-weight: 500;
-    }
-    .btn-emerald-soft:hover:not(:disabled) { background: rgba(16, 185, 129, 0.24); }
-
-    .btn-indigo-soft {
-      padding: 6px 12px;
-      border-radius: 9px;
-      background: rgba(99, 102, 241, 0.14);
-      border-color: rgba(99, 102, 241, 0.38);
-      color: var(--indigo-soft);
-      font-size: 12px;
-      font-weight: 500;
-    }
-    .btn-indigo-soft:hover:not(:disabled) { background: rgba(99, 102, 241, 0.24); }
-
-    .btn-primary {
-      padding: 10px 16px;
-      border-radius: 10px;
-      background: var(--emerald);
-      color: #052e16;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--emerald-soft); }
-
-    .btn-indigo {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--indigo);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .btn-indigo:hover:not(:disabled) { background: #818cf8; }
-
-    .btn-link {
-      background: transparent;
-      border: none;
-      padding: 4px 6px;
-      color: var(--text-muted);
-      font-size: 12px;
-    }
-    .btn-link:hover { color: #fff; }
-
-    /* Banner */
-    .banner {
-      padding: 10px 14px;
-      border-radius: 11px;
-      font-size: 12px;
-      font-weight: 500;
-      border: 1px solid #3f3f46;
-      background: #18181b;
-      color: #e4e4e7;
-    }
-    .banner-success {
-      background: rgba(16, 185, 129, 0.11);
-      border-color: rgba(16, 185, 129, 0.38);
-      color: var(--emerald-soft);
-    }
-    .banner-error {
-      background: rgba(244, 63, 94, 0.11);
-      border-color: rgba(244, 63, 94, 0.38);
-      color: var(--rose-soft);
-    }
-
-    /* Glass Panels */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .card-accent {
-      background: var(--surface-accent);
-      border: 1px solid rgba(16, 185, 129, 0.38);
-      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.08), 0 18px 40px -22px rgba(16, 185, 129, 0.3);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .card-flex {
+    /* ================= HERO & 3-STEP STRIP ================= */
+    .hero {
+      text-align: center;
+      padding: 12px 10px 4px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-line);
+      font-size: 12px;
+      font-weight: 600;
+      color: #a7f3d0;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      max-width: 760px;
+    }
+    .grad-text {
+      background: linear-gradient(100deg, #6ee7b7 0%, #22d3ee 52%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: gradientShift 8s ease infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .hero p {
+      margin: 0;
+      max-width: 620px;
+      color: var(--text-2);
+      font-size: 15px;
+      line-height: 1.6;
     }
 
-    /* Intake */
-    .intake-top {
+    .steps-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .step-rail { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .step-rail-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--violet));
+      transition: width 0.7s var(--ease);
+    }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .step-item {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.028);
+      border: 1px solid var(--border);
+      transition: all 0.25s var(--ease);
     }
-
-    .intake-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .intake-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .intake-grid {
+    .step-item.active { border-color: var(--emerald-line); background: rgba(16, 185, 129, 0.08); }
+    .step-item.done { border-color: rgba(52, 211, 153, 0.34); background: rgba(16, 185, 129, 0.05); }
+    .step-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .step-badge {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
       display: grid;
-      grid-template-columns: 160px 1fr 200px;
-      gap: 10px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      font-family: inherit;
+      place-items: center;
       font-size: 13px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-hi);
+      color: var(--text-2);
+    }
+    .step-item.active .step-badge {
+      background: var(--emerald);
+      border-color: var(--emerald-hi);
+      color: #031512;
+      animation: stepPulse 2.2s ease-in-out infinite;
+    }
+    .step-item.done .step-badge { background: rgba(16, 185, 129, 0.22); border-color: var(--emerald-hi); color: var(--emerald-hi); }
+    @keyframes stepPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45); }
+      50% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+    }
+    .step-title { font-size: 13.5px; font-weight: 700; display: block; }
+    .step-sub { font-size: 11.5px; color: var(--text-3); display: block; margin-top: 2px; }
+
+    /* ================= INPUT BAR ================= */
+    .input-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .input-row { display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; align-items: center; }
+
+    .field {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(4, 7, 13, 0.82);
       color: var(--text);
-      background: var(--surface-solid);
-      border: 1px solid #27272a;
-      border-radius: 10px;
-      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 13px 14px;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+    .field:focus { border-color: var(--emerald-hi); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); }
+    .field-comp { font-weight: 700; color: var(--emerald-hi); }
+    .field::placeholder { color: var(--text-3); }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: rgba(16, 185, 129, 0.65);
-    }
-
-    textarea {
-      resize: vertical;
+    .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ex-label { font-size: 12px; color: var(--text-3); }
+    .ex-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-2);
       font-size: 12px;
-      line-height: 1.5;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+    }
+    .ex-chip:hover { color: #fff; border-color: var(--emerald-line); background: var(--emerald-soft); transform: translateY(-1px); }
+
+    .loading-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid var(--emerald-line);
+      font-size: 13px;
+      color: #a7f3d0;
+      position: relative;
+      overflow: hidden;
+    }
+    .loading-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.18), transparent);
+      animation: shimmerSweep 1.5s linear infinite;
+    }
+    @keyframes shimmerSweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+    /* ================= PRO "CONNECTING THE DOTS" ENGINE ================= */
+    .dots-card {
+      padding: 22px;
+      border-color: rgba(52, 211, 153, 0.28);
+      background:
+        radial-gradient(640px 260px at 50% 0%, rgba(16, 185, 129, 0.08), transparent 72%),
+        rgba(8, 13, 24, 0.86);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow: hidden;
     }
 
-    /* Comparison Grid */
-    .compare-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .card-head {
+    .dots-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
-    }
-
-    .eyebrow {
-      display: block;
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 3px;
-    }
-    .eyebrow-emerald { color: var(--emerald-soft); }
-    .eyebrow-indigo { color: var(--indigo-soft); }
-
-    .card h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-    }
-    .card h2.muted { color: #d4d4d8; }
-
-    .chip {
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 10px;
-      background: #18181b;
-      border: 1px solid #27272a;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-    .chip-emerald {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.35);
-      color: var(--emerald-soft);
-    }
-
-    .chip-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      gap: 16px;
       flex-wrap: wrap;
-      justify-content: flex-end;
     }
+    .dots-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .dots-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .dots-sub { margin: 5px 0 0; font-size: 13.5px; color: var(--text-2); line-height: 1.5; max-width: 580px; }
 
-    /* Progress Bar */
-    .conf-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .conf-row-emerald { color: #6ee7b7; }
-
-    .bar-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: #18181b;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: #71717a;
-      transition: width 0.45s ease;
-    }
-    .bar-fill-emerald { background: var(--emerald-soft); }
-
-    /* Headlines & Body */
-    .headline-row {
+    .dots-controls {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .headline-row h3 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .move-text {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.55;
-      color: #a1a1aa;
-    }
-    .move-text-bright { color: #e4e4e7; }
-
-    .section-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 6px;
-    }
-    .section-label-emerald { color: rgba(52, 211, 153, 0.9); }
-
-    .bullet-list {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 12px;
-      line-height: 1.55;
-      color: #a1a1aa;
-    }
-    .bullet-list-bright { color: #e4e4e7; }
-    .bullet-list li { margin-bottom: 4px; }
-
-    .cite-list {
-      margin: 0;
-      padding-left: 0;
-      list-style: none;
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--text-dim);
-    }
-    .cite-list-bright { color: #e4e4e7; }
-    .cite-list li { margin-bottom: 4px; }
-
-    .stack { display: flex; flex-direction: column; gap: 14px; }
-
-    .divider {
-      padding-top: 14px;
-      border-top: 1px solid rgba(39, 39, 42, 0.85);
-    }
-    .divider-emerald {
-      border-top-color: rgba(16, 185, 129, 0.22);
-    }
-
-    /* Threat Badges */
-    .threat-badge {
-      font-size: 10px;
-      text-transform: uppercase;
-      padding: 2px 8px;
+    .seg {
+      display: inline-flex;
+      padding: 3px;
       border-radius: 999px;
-      border: 1px solid #3f3f46;
-      background: #27272a;
-      color: #d4d4d8;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
       white-space: nowrap;
+      transition: all 0.22s var(--ease);
     }
-    .threat-critical {
-      background: rgba(244, 63, 94, 0.18);
-      border-color: rgba(244, 63, 94, 0.45);
-      color: var(--rose-soft);
-    }
-    .threat-high {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: var(--amber-soft);
-    }
-    .threat-medium {
-      background: rgba(14, 165, 233, 0.16);
-      border-color: rgba(14, 165, 233, 0.4);
-      color: var(--sky-soft);
+    .seg-btn:hover { color: #fff; }
+    .seg-btn.on-mem { background: linear-gradient(135deg, #10b981, #06b6d4); color: #031512; font-weight: 700; }
+    .seg-btn.on-blind { background: rgba(251, 113, 133, 0.24); color: #fecdd3; border: 1px solid rgba(251, 113, 133, 0.45); }
+    .seg-btn.on-soft { background: rgba(255, 255, 255, 0.13); color: #fff; }
+
+    /* Graph Stage */
+    .dots-stage {
+      position: relative;
+      border-radius: 16px;
+      padding: 20px 18px 22px;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+        rgba(4, 7, 14, 0.78);
+      background-size: 22px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      min-height: 310px;
     }
 
-    /* Reflect Box */
-    details.reflect-box {
-      background: #0a0a0d;
-      border: 1px solid #27272a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 12px;
+    .flow-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
     }
-    details.reflect-box summary {
-      font-size: 12px;
-      font-weight: 500;
-      color: #d4d4d8;
+    .flow-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 16;
+      pointer-events: stroke;
       cursor: pointer;
     }
-    details.reflect-box p {
-      margin: 8px 0 0;
-      font-size: 11px;
-      line-height: 1.5;
-      color: var(--text-muted);
-      white-space: pre-wrap;
+    .flow-wire {
+      fill: none;
+      stroke-linecap: round;
+      transition: opacity 0.28s ease, stroke-width 0.25s ease;
     }
 
-    /* Bottom Grid */
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-      gap: 16px;
-    }
-
-    .bottom-card h3 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .sub-text {
-      margin: 3px 0 0;
+    /* Disconnected Overlay Pill for "No Memory" toggle */
+    .blind-badge {
+      position: absolute;
+      left: 33%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      z-index: 6;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(28, 12, 18, 0.94);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+      color: #fecdd3;
       font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .timeline-head {
+      font-weight: 700;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s var(--ease);
+    }
+    .dots-stage.mode-blind .blind-badge {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
     }
 
-    .timeline-scroll {
-      max-height: 260px;
-      overflow-y: auto;
+    /* 3-Column Grid */
+    .dots-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(250px, 1.15fr) minmax(220px, 0.92fr) minmax(245px, 1fr);
+      gap: 64px;
+      align-items: center;
+    }
+
+    .dots-col {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding-right: 4px;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .mem-card {
-      border-radius: 10px;
-      border: 1px solid #27272a;
-      background: rgba(9, 9, 11, 0.72);
-      padding: 10px 12px;
-      font-size: 12px;
-    }
-    .mem-card-corr {
-      border-color: rgba(99, 102, 241, 0.45);
-      background: rgba(99, 102, 241, 0.11);
-    }
-
-    .mem-top {
+    .col-cap {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
+      padding: 0 2px;
     }
-    .mem-tag {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: #27272a;
-      color: #a1a1aa;
+    .col-cap-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
+      color: var(--text-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
-    .mem-tag-corr {
-      background: rgba(99, 102, 241, 0.25);
-      color: var(--indigo-soft);
+    .col-num {
+      width: 19px; height: 19px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 10.5px;
+      display: grid;
+      place-items: center;
     }
-    .mem-date {
-      font-size: 10px;
-      color: var(--text-dim);
+    .col-cap-count { font-size: 11px; color: var(--text-3); }
+
+    /* Individual Flow Nodes */
+    .f-node {
+      position: relative;
+      border-radius: 14px;
+      padding: 11px 13px;
+      background: rgba(13, 20, 34, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      transition: transform 0.22s var(--ease), opacity 0.25s ease, border-color 0.22s ease, box-shadow 0.25s ease, filter 0.25s ease;
     }
-    .mem-body {
-      margin: 0;
-      color: #e4e4e7;
-      line-height: 1.45;
+    .f-node:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .f-node.is-dim { opacity: 0.26; filter: saturate(0.35); }
+    .f-node.is-lit {
+      border-color: var(--node-color, var(--emerald-hi)) !important;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--node-color, #34d399) 40%, transparent), 0 0 26px color-mix(in srgb, var(--node-color, #34d399) 24%, transparent);
+    }
+    .f-node.is-unused {
+      opacity: 0.5;
+      border-style: dashed;
+      background: rgba(10, 15, 25, 0.7);
+    }
+    .f-node.is-corr {
+      background: rgba(28, 20, 52, 0.9);
+      border-color: var(--violet-line);
     }
 
-    @media (max-width: 960px) {
-      .intake-grid, .compare-grid, .bottom-grid {
-        grid-template-columns: 1fr;
-      }
+    /* Node Ports (the literal glowing dots!) */
+    .port {
+      position: absolute;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      background: var(--bg);
+      border: 2.2px solid var(--port-color, var(--emerald-hi));
+      box-shadow: 0 0 10px color-mix(in srgb, var(--port-color, #34d399) 65%, transparent);
+      z-index: 4;
+      transition: transform 0.2s var(--ease), background 0.2s;
+    }
+    .port-out { right: -6px; }
+    .port-in { left: -6px; }
+    .f-node.is-lit .port { background: var(--port-color, var(--emerald-hi)); transform: translateY(-50%) scale(1.18); }
+
+    .f-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .f-cat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .f-dot-sm {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .f-date { font-size: 10px; color: var(--text-3); }
+    .f-text {
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: #e6eef9;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .f-why {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 10.5px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Center Hub: Today's Clue */
+    .hub-node {
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.14), rgba(11, 18, 32, 0.96) 55%);
+      border: 1.5px solid var(--emerald-line);
+      box-shadow: 0 0 36px rgba(16, 185, 129, 0.18);
+      text-align: left;
+      cursor: default;
+    }
+    .hub-node .f-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #fff;
+      -webkit-line-clamp: 4;
+    }
+    .hub-pulse {
+      animation: hubRing 0.9s var(--ease);
+    }
+    @keyframes hubRing {
+      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.6), 0 0 36px rgba(16, 185, 129, 0.18); }
+      100% { box-shadow: 0 0 0 18px rgba(34, 211, 238, 0), 0 0 36px rgba(16, 185, 129, 0.18); }
+    }
+
+    /* Right Output: Forecast */
+    .out-node {
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(34, 211, 238, 0.13), rgba(12, 18, 32, 0.96) 58%);
+      border: 1.5px solid var(--cyan-line);
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.15);
+      cursor: default;
+    }
+    .out-score-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 0 8px;
+    }
+    .out-pct {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      background: linear-gradient(90deg, #6ee7b7, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+    .dots-stage.mode-blind .out-node {
+      background: rgba(15, 20, 30, 0.88);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: none;
+    }
+    .dots-stage.mode-blind .out-pct {
+      background: none;
+      -webkit-text-fill-color: #94a3b8;
+    }
+    .dots-stage.mode-blind .col-past .f-node {
+      opacity: 0.2;
+      filter: grayscale(1);
+    }
+    .out-headline {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #f8fbff;
+      margin-bottom: 8px;
+    }
+    .out-contrast {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: var(--text-2);
+    }
+
+    .more-pill {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .more-pill:hover { border-color: var(--emerald-line); color: #d1fae5; background: var(--emerald-soft); }
+
+    /* Legend + Live Connection Inspector Line */
+    .dots-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-2);
+      padding-top: 2px;
+    }
+    .legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .lg-item { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-2); }
+    .hover-readout {
+      font-size: 12px;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 999px;
+      padding: 4px 12px;
+      min-height: 27px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mobile-arrow {
+      display: none;
+      text-align: center;
+      color: var(--emerald-hi);
+      font-size: 18px;
+      padding: 2px 0;
+    }
+
+    /* ================= SIDE-BY-SIDE COMPARISON ================= */
+    .compare-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; align-items: stretch; }
+    .card-featured {
+      border-color: var(--emerald-line);
+      background: linear-gradient(165deg, rgba(16, 185, 129, 0.08) 0%, rgba(11, 17, 29, 0.9) 48%);
+    }
+    .card-muted {
+      background: rgba(9, 13, 22, 0.62);
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .brief-top { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+    .ring-box { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
+    .ring-svg { width: 78px; height: 78px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 7; }
+    .ring-fill {
+      fill: none;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 201.06;
+      stroke-dashoffset: 201.06;
+      transition: stroke-dashoffset 1s var(--ease);
+    }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+    .ring-num { font-size: 18px; font-weight: 800; }
+    .ring-lbl { font-size: 9px; color: var(--text-3); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .headline { margin: 0 0 6px; font-size: 19px; font-weight: 700; line-height: 1.28; letter-spacing: -0.02em; }
+    .move-copy { margin: 0; font-size: 14px; line-height: 1.62; color: #dbe4f0; }
+
+    .section-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .moves { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .moves li {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 11px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #e5edf8;
+      animation: fadeUp 0.42s var(--ease) both;
+    }
+    .move-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      margin-top: 1px;
+    }
+
+    .delta-banner {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: linear-gradient(120deg, rgba(16, 185, 129, 0.14), rgba(34, 211, 238, 0.1));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 13px;
+      font-weight: 600;
+      color: #d1fae5;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    /* ================= FEEDBACK CARD ================= */
+    .feedback-card {
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.1), rgba(11, 17, 29, 0.88) 55%);
+      border-color: rgba(167, 139, 250, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .feedback-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .verdict-row { display: inline-flex; gap: 5px; background: rgba(0, 0, 0, 0.34); border: 1px solid var(--border); padding: 4px; border-radius: 999px; }
+    .v-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .v-btn.on-corrected { background: var(--violet); color: #0f0524; }
+    .v-btn.on-validated { background: var(--emerald-hi); color: #031512; }
+    .v-btn.on-rejected { background: var(--rose); color: #1c0208; }
+
+    /* ================= TIMELINE & SWIMLANE DOT MAP ================= */
+    .tl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .f-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .f-chip:hover { color: #fff; }
+    .f-chip.active { background: var(--emerald-hi); border-color: var(--emerald-hi); color: #031512; }
+
+    .tl-layout { display: grid; grid-template-columns: 1fr 330px; gap: 18px; align-items: start; }
+
+    .spine { position: relative; padding-left: 26px; display: flex; flex-direction: column; gap: 12px; }
+    .spine::before {
+      content: "";
+      position: absolute;
+      left: 8px; top: 10px; bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--emerald), var(--cyan), var(--violet), transparent);
+      opacity: 0.45;
+    }
+    .tl-item {
+      position: relative;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      animation: fadeUp 0.36s var(--ease) both;
+    }
+    .tl-item:hover { background: rgba(255, 255, 255, 0.068); border-color: var(--emerald-line); transform: translateX(4px); }
+    .tl-item.corr { border-color: var(--violet-line); background: rgba(167, 139, 250, 0.08); }
+    .tl-node { position: absolute; left: -23px; top: 18px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg); box-shadow: 0 0 12px currentColor; }
+
+    /* Swimlane Monthly Dot Map */
+    .swim-wrap {
+      overflow-x: auto;
+      padding: 6px 2px 4px;
+    }
+    .swim-table {
+      min-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .swim-head {
+      display: grid;
+      grid-template-columns: 128px repeat(var(--mo-count, 7), 1fr);
+      gap: 6px;
+      padding: 0 6px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+    .swim-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 128px repeat(var(--mo-count, 7), 1fr);
+      gap: 6px;
+      align-items: center;
+      padding: 12px 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.024);
+      border: 1px solid rgba(255, 255, 255, 0.055);
+    }
+    .swim-row-line {
+      position: absolute;
+      left: 138px;
+      right: 18px;
+      top: 50%;
+      height: 1.5px;
+      transform: translateY(-50%);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+    .swim-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-2);
+      z-index: 2;
+    }
+    .swim-cell {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 30px;
+      flex-wrap: wrap;
+    }
+    .s-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      cursor: pointer;
+      transition: transform 0.18s var(--ease), box-shadow 0.2s;
+      position: relative;
+    }
+    .s-dot:hover { transform: scale(1.42); z-index: 5; }
+    .s-dot.used {
+      width: 18px;
+      height: 18px;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.28), 0 0 18px rgba(52, 211, 153, 0.7);
+      animation: dotBeat 2.2s ease-in-out infinite;
+    }
+    @keyframes dotBeat {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.26), 0 0 14px rgba(52, 211, 153, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0.06), 0 0 22px rgba(34, 211, 238, 0.85); }
+    }
+
+    /* ================= NOTES TAB ================= */
+    .notes-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; }
+    .notes-prose {
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.72;
+      color: #dce6f4;
+      background: rgba(4, 7, 13, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .cite-card {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald-hi);
+      font-size: 13px;
+      line-height: 1.48;
+      color: #e5edf8;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: transform 0.18s var(--ease), background 0.18s;
+    }
+    .cite-card:hover { transform: translateX(4px); background: rgba(255, 255, 255, 0.065); }
+    .cite-card.corr { border-left-color: var(--violet); background: rgba(167, 139, 250, 0.09); }
+    .cite-date { font-size: 11px; font-weight: 700; color: var(--emerald-hi); white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+    .cite-card.corr .cite-date { color: #d8b4fe; }
+
+    .empty-box {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      color: var(--text-3);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* ================= DRAWER, MODAL, TOOLTIP, TOAST ================= */
+    .tip-float {
+      position: fixed;
+      z-index: 88;
+      max-width: 280px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(7, 11, 21, 0.96);
+      border: 1px solid var(--emerald-line);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+      pointer-events: none;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 12, 0.68);
+      backdrop-filter: blur(6px);
+      animation: fadeIn 0.22s ease both;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .drawer {
+      position: fixed;
+      top: 14px; right: 14px; bottom: 14px;
+      width: min(420px, calc(100vw - 28px));
+      z-index: 65;
+      border-radius: 20px;
+      background: rgba(11, 17, 29, 0.97);
+      border: 1px solid var(--emerald-line);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.65);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: slideRight 0.32s var(--ease) both;
+    }
+    @keyframes slideRight { from { opacity: 0; transform: translateX(46px); } to { opacity: 1; transform: translateX(0); } }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease both;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 20px;
+      background: #0c1220;
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: popIn 0.28s var(--ease) both;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.94) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+    .spark {
+      position: fixed;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 95;
+      animation: sparkFly 0.8s var(--ease) forwards;
+    }
+    @keyframes sparkFly {
+      from { opacity: 1; transform: translate(0, 0) scale(1); }
+      to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      z-index: 90;
+      max-width: 390px;
+      padding: 12px 16px 15px;
+      border-radius: 14px;
+      background: rgba(12, 18, 30, 0.96);
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      font-size: 13px;
+      animation: toastSlide 0.34s var(--ease) both;
+    }
+    .toast.success { border-color: var(--emerald-line); color: #d1fae5; }
+    .toast.error { border-color: rgba(251, 113, 133, 0.5); color: #fecdd3; }
+    .toast-bar {
+      position: absolute;
+      left: 0; bottom: 0; height: 3px; width: 100%;
+      background: var(--emerald-hi);
+      transform-origin: left;
+      animation: shrink 4s linear forwards;
+    }
+    .toast.error .toast-bar { background: var(--rose); animation: none; }
+    @keyframes toastSlide { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 980px) {
+      .dots-grid { grid-template-columns: 1fr; gap: 14px; }
+      .flow-svg, .port, .blind-badge { display: none !important; }
+      .mobile-arrow { display: block; }
+      .steps-grid, .compare-grid, .tl-layout, .notes-grid { grid-template-columns: 1fr; }
+      .input-row { grid-template-columns: 1fr; }
+      .topbar { flex-wrap: wrap; padding: 10px 14px; }
+      .brand-sub, .status-pill { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .orb { animation: none; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="aurora">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <canvas id="ambientCanvas"></canvas>
+  <div class="grain"></div>
 
-    <header class="header">
-      <div class="brand">
-        <div class="logo-box">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;display:block;">
-            <path d="M3 17l6-6 4 4 8-8"></path>
-            <circle cx="21" cy="7" r="2" fill="#34d399"></circle>
+  <div class="shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand" onclick="switchView('dashboard')">
+        <div class="brand-orb">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 15l5-5 4 4 6-8 3 3"></path>
+            <circle cx="18" cy="6" r="2" fill="#22d3ee" stroke="none"></circle>
           </svg>
         </div>
         <div>
-          <h1>SignalArc</h1>
-          <p>Temporal Competitive Intelligence powered by Hindsight</p>
+          <div class="brand-title">Signal<span>Arc</span></div>
+          <div class="brand-sub">Competitive Intelligence</div>
         </div>
       </div>
 
-      <div class="header-actions">
-        <span id="modeBadge" class="pill mono">CHECKING...</span>
-        <span id="countBadge" class="pill mono">0 memories</span>
-        <button id="seedBtn" class="btn-ghost" onclick="seedTimeline()">1. Seed 6-Mo Timeline</button>
+      <nav class="nav-wrap" aria-label="Main navigation">
+        <div id="navPill" class="nav-pill"></div>
+        <button id="tab-dashboard" class="nav-btn active" onclick="switchView('dashboard')">Dashboard</button>
+        <button id="tab-timeline" class="nav-btn" onclick="switchView('timeline')">Timeline <span id="tabCount" class="count-chip">0</span></button>
+        <button id="tab-notes" class="nav-btn" onclick="switchView('notes')">Notes</button>
+      </nav>
+
+      <div class="top-actions">
+        <span id="modePill" class="status-pill">
+          <span id="modeDot" class="dot"></span>
+          <span id="modeText">Connecting…</span>
+        </span>
+        <button class="btn" onclick="openAddModal()">+ Add Clue</button>
       </div>
     </header>
 
-    <div id="statusBanner" class="banner hidden"></div>
-
-    <section class="card">
-      <div class="intake-top">
-        <span class="intake-label">Live Signal Intake</span>
-        <div class="intake-buttons">
-          <button class="btn-emerald-soft" onclick="loadDemoTrigger(true)">2. Trigger Dec 18 Clue &amp; Compare</button>
-          <button class="btn-indigo-soft" onclick="prefillCorrection()">3. Load Analyst Correction</button>
+    <main class="container">
+      <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="view-enter" style="display:flex;flex-direction:column;gap:20px;">
+        <!-- Hero -->
+        <div class="hero">
+          <div class="hero-tag">
+            <span class="dot live"></span>
+            AI that remembers months of competitor clues
+          </div>
+          <h1>See how old clues predict <span class="grad-text">the next big move.</span></h1>
+          <p>Paste any new update below. SignalArc visually connects it to past clues and shows how much clearer its forecast is than a standard AI with no memory.</p>
         </div>
-      </div>
 
-      <div class="intake-grid">
-        <input id="competitorInput" value="VeloScale" aria-label="Competitor" />
-        <input id="signalInput" placeholder="Paste a breaking competitor clue (job post, pricing change, changelog)..." />
-        <button id="analyzeBtn" class="btn-primary" onclick="runAnalyze()">Analyze Side-by-Side</button>
-      </div>
-    </section>
+        <!-- 3-Step Guided Strip -->
+        <div class="glass steps-card stagger-1">
+          <div class="step-rail"><div id="stepRailFill" class="step-rail-fill"></div></div>
+          <div class="steps-grid">
+            <div id="step1" class="step-item active">
+              <div class="step-left">
+                <div class="step-badge">1</div>
+                <div>
+                  <span class="step-title">Load Sample History</span>
+                  <span id="step1Sub" class="step-sub">Add 10 past clues</span>
+                </div>
+              </div>
+              <button id="step1Btn" class="btn" onclick="seedTimeline(event)">Load</button>
+            </div>
+            <div id="step2" class="step-item">
+              <div class="step-left">
+                <div class="step-badge">2</div>
+                <div>
+                  <span class="step-title">Connect the Dots</span>
+                  <span class="step-sub">Run the sample clue</span>
+                </div>
+              </div>
+              <button id="step2Btn" class="btn btn-primary" onclick="loadDemoClue(true, event)">Run Demo</button>
+            </div>
+            <div id="step3" class="step-item">
+              <div class="step-left">
+                <div class="step-badge">3</div>
+                <div>
+                  <span class="step-title">Teach the AI</span>
+                  <span class="step-sub">Add a human correction</span>
+                </div>
+              </div>
+              <button id="step3Btn" class="btn" onclick="jumpToCorrection()">Try It</button>
+            </div>
+          </div>
+        </div>
 
-    <section class="compare-grid">
+        <!-- Clue Input Bar -->
+        <div class="glass input-card stagger-2">
+          <div class="input-row">
+            <input id="competitorInput" class="field field-comp" value="VeloScale" aria-label="Competitor name" />
+            <input id="signalInput" class="field" placeholder="Paste a new clue (example: VeloScale hired a Compliance Lead in Bengaluru)…" />
+            <button id="analyzeBtn" class="btn btn-primary" style="padding:13px 22px;" onclick="runAnalyze(event)">Analyze Move</button>
+          </div>
+          <div class="examples">
+            <span class="ex-label">Try an example:</span>
+            <button class="ex-chip" onclick="loadDemoClue(false)">Dec 18 hiring clue</button>
+            <button class="ex-chip" onclick="fillClue('Launched a SOC 2 security portal with EU and India data storage options.')">New security portal</button>
+            <button class="ex-chip" onclick="fillClue('Removed self-serve discounts and switched large teams to custom contracts.')">Pricing shift</button>
+          </div>
+          <div id="loadingBanner" class="loading-bar hidden">
+            <span class="spinner" style="border-top-color:#6ee7b7;border-color:rgba(110,231,183,0.28);"></span>
+            <span id="loadingText">Searching past clues in memory…</span>
+          </div>
+        </div>
 
-      <article class="card card-flex">
-        <div class="stack">
-          <div class="card-head">
+        <!-- ============ PRO "CONNECTING THE DOTS" VISUAL ENGINE ============ -->
+        <section id="dotsSection" class="glass dots-card stagger-3" aria-label="How SignalArc connects the dots">
+          <div class="dots-header">
             <div>
-              <span class="eyebrow mono">Baseline Control</span>
-              <h2 class="muted">Stateless AI (No Memory)</h2>
+              <div class="dots-title-row">
+                <h2 class="dots-title">How SignalArc Connects the Dots</h2>
+                <span id="flowStatPill" class="pill emerald">Ready</span>
+              </div>
+              <p class="dots-sub">Follow the glowing lines from left to right: past clues flow into today's update to build a stronger prediction.</p>
             </div>
-            <span id="statelessModel" class="chip mono">idle</span>
+
+            <div class="dots-controls">
+              <div class="seg" role="group" aria-label="Compare memory mode">
+                <button id="fm-memory" class="seg-btn on-mem" onclick="setFlowMode('memory')">With Memory</button>
+                <button id="fm-blind" class="seg-btn" onclick="setFlowMode('blind')">No Memory</button>
+              </div>
+              <div class="seg" role="group" aria-label="Clue visibility">
+                <button id="fs-connected" class="seg-btn on-soft" onclick="setFlowScope('connected')">Key Clues</button>
+                <button id="fs-all" class="seg-btn" onclick="setFlowScope('all')">All History</button>
+              </div>
+              <button id="replayBtn" class="btn" style="padding:7px 12px;font-size:12px;" onclick="replayFlow()">↻ Replay</button>
+            </div>
           </div>
 
-          <div>
-            <div class="conf-row">
-              <span>Confidence</span>
-              <span id="statelessConfText" class="mono">—</span>
+          <div id="dotsStage" class="dots-stage">
+            <svg id="flowSvg" class="flow-svg" aria-hidden="true"></svg>
+
+            <div class="blind-badge">
+              <span>✕</span> Memory OFF — Standard AI cannot see past clues
             </div>
-            <div class="bar-track">
-              <div id="statelessConfBar" class="bar-fill"></div>
+
+            <div class="dots-grid">
+              <!-- Column 1: Past Clues -->
+              <div class="dots-col col-past">
+                <div class="col-cap">
+                  <span class="col-cap-title"><span class="col-num">1</span> Past Clues</span>
+                  <span id="colPastCount" class="col-cap-count">0 saved</span>
+                </div>
+                <div id="flowPastList" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+
+              <div class="mobile-arrow">↓</div>
+
+              <!-- Column 2: Today's Clue -->
+              <div class="dots-col col-now">
+                <div class="col-cap">
+                  <span class="col-cap-title"><span class="col-num">2</span> Today's Clue</span>
+                  <span class="col-cap-count">Input</span>
+                </div>
+                <div id="flowNowNode" class="f-node hub-node">
+                  <span class="port port-in" style="--port-color:#34d399;"></span>
+                  <span class="port port-out" style="--port-color:#22d3ee;"></span>
+                  <div class="f-node-top">
+                    <span class="f-cat" style="color:#6ee7b7;"><span class="f-dot-sm" style="background:#34d399;box-shadow:0 0 8px #34d399;"></span> NEW UPDATE</span>
+                    <span id="hubTarget" class="f-date mono">VeloScale</span>
+                  </div>
+                  <div id="hubText" class="f-text">Paste a clue above or click <strong>Run Demo</strong> to watch past clues connect here.</div>
+                </div>
+              </div>
+
+              <div class="mobile-arrow">↓</div>
+
+              <!-- Column 3: Result Forecast -->
+              <div class="dots-col col-out">
+                <div class="col-cap">
+                  <span class="col-cap-title"><span class="col-num">3</span> Prediction</span>
+                  <span id="colOutTag" class="col-cap-count">Output</span>
+                </div>
+                <div id="flowOutNode" class="f-node out-node">
+                  <span class="port port-in" style="--port-color:#22d3ee;"></span>
+                  <div class="f-node-top">
+                    <span id="outModeLabel" class="f-cat" style="color:#67e8f9;"><span class="f-dot-sm" style="background:#22d3ee;box-shadow:0 0 8px #22d3ee;"></span> SIGNALARC FORECAST</span>
+                    <span id="outRisk" class="pill" style="padding:2px 8px;font-size:10px;">Waiting</span>
+                  </div>
+                  <div class="out-score-row">
+                    <span id="outPct" class="out-pct mono">—</span>
+                    <span style="font-size:11.5px;color:var(--text-3);">confidence</span>
+                  </div>
+                  <div id="outHead" class="out-headline">Your prediction will appear here</div>
+                  <div id="outContrast" class="out-contrast">Switch between <strong>With Memory</strong> and <strong>No Memory</strong> after running to see the difference instantly.</div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div>
-            <div class="headline-row">
-              <h3 id="statelessHeadline">Waiting for signal...</h3>
-              <span id="statelessThreat" class="threat-badge mono hidden"></span>
+          <div class="dots-footer">
+            <div class="legend-row">
+              <span class="lg-item"><span class="f-dot-sm" style="background:#a78bfa;"></span> Your Correction</span>
+              <span class="lg-item"><span class="f-dot-sm" style="background:#fbbf24;"></span> Pricing</span>
+              <span class="lg-item"><span class="f-dot-sm" style="background:#34d399;"></span> Hiring</span>
+              <span class="lg-item"><span class="f-dot-sm" style="background:#22d3ee;"></span> Product</span>
+              <span class="lg-item"><span class="f-dot-sm" style="background:#fb7185;"></span> Security</span>
+              <span class="lg-item"><span class="f-dot-sm" style="background:#94a3b8;"></span> Messaging</span>
             </div>
-            <p id="statelessMove" class="move-text">
-              Click <strong>2. Trigger Dec 18 Clue &amp; Compare</strong> to see what a standard LLM concludes from one isolated event.
-            </p>
+            <div id="hoverReadout" class="hover-readout">
+              Hover any dot or line to trace the connection · Click to read full note
+            </div>
+          </div>
+        </section>
+
+        <!-- Clean Side-by-Side Comparison Summary -->
+        <div class="compare-grid stagger-3">
+          <div id="arcCard" class="glass card-featured">
+            <div class="card-head">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="pill emerald">SignalArc · With Memory</span>
+                <span id="arcRecalledPill" class="pill cyan hidden">0 clues used</span>
+              </div>
+              <span id="arcThreat" class="pill">Ready</span>
+            </div>
+
+            <div class="brief-top">
+              <div class="ring-box">
+                <svg class="ring-svg" viewBox="0 0 78 78">
+                  <defs>
+                    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#10b981"/>
+                      <stop offset="100%" stop-color="#22d3ee"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-track" cx="39" cy="39" r="32"></circle>
+                  <circle id="arcRing" class="ring-fill" cx="39" cy="39" r="32" stroke="url(#arcGrad)"></circle>
+                </svg>
+                <div class="ring-center">
+                  <span id="arcPct" class="ring-num">—</span>
+                  <span class="ring-lbl">Sure</span>
+                </div>
+              </div>
+              <div>
+                <h2 id="arcHead" class="headline">What SignalArc predicts</h2>
+                <p id="arcMove" class="move-copy">Run the sample clue to see the full explanation and recommended next moves.</p>
+              </div>
+            </div>
+
+            <div class="section-lbl">
+              <span>Suggested next steps</span>
+              <button class="btn" style="padding:4px 10px;font-size:11.5px;border-radius:8px;" onclick="switchView('notes')">Read full notes →</button>
+            </div>
+            <ol id="arcMoves" class="moves">
+              <li style="color:var(--text-3);border-style:dashed;">Clear, practical actions will appear here after your analysis.</li>
+            </ol>
           </div>
 
-          <div>
-            <div class="section-label">Historical Citations</div>
-            <ul id="statelessCitations" class="cite-list">
-              <li>None (no memory access)</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="divider">
-          <div class="section-label">Suggested Actions</div>
-          <ul id="statelessMoves" class="bullet-list"></ul>
-        </div>
-      </article>
-
-      <article class="card-accent card-flex">
-        <div class="stack">
-          <div class="card-head">
+          <div class="glass card-muted">
             <div>
-              <span class="eyebrow eyebrow-emerald mono">Hindsight Memory Active</span>
-              <h2>SignalArc (6-Month Recall)</h2>
+              <div class="card-head">
+                <span class="pill">Standard AI · No Memory</span>
+                <span id="baseThreat" class="pill">—</span>
+              </div>
+              <div class="brief-top">
+                <div class="ring-box">
+                  <svg class="ring-svg" viewBox="0 0 78 78">
+                    <circle class="ring-track" cx="39" cy="39" r="32"></circle>
+                    <circle id="baseRing" class="ring-fill" cx="39" cy="39" r="32" stroke="#64748b"></circle>
+                  </svg>
+                  <div class="ring-center">
+                    <span id="basePct" class="ring-num" style="color:var(--text-2);">—</span>
+                    <span class="ring-lbl">Sure</span>
+                  </div>
+                </div>
+                <div>
+                  <h3 id="baseHead" class="headline" style="font-size:16.5px;color:#cbd5e1;">Only reads today's sentence</h3>
+                  <p id="baseMove" class="move-copy" style="color:var(--text-2);font-size:13.5px;">Without saved history, a standard AI misses earlier pricing jumps, product launches, and deal notes.</p>
+                </div>
+              </div>
+              <div class="section-lbl">Past clues remembered</div>
+              <div id="baseCites" class="empty-box">0 past clues — guessing from one message alone.</div>
             </div>
-            <div class="chip-group">
-              <span id="recalledPill" class="chip chip-emerald mono hidden"></span>
-              <span id="hindsightModel" class="chip mono">idle</span>
-            </div>
-          </div>
 
-          <div>
-            <div class="conf-row conf-row-emerald">
-              <span>Confidence</span>
-              <span id="hindsightConfText" class="mono">—</span>
+            <div id="deltaBanner" class="delta-banner hidden">
+              <span style="font-size:16px;">✦</span>
+              <span id="deltaText"></span>
             </div>
-            <div class="bar-track">
-              <div id="hindsightConfBar" class="bar-fill bar-fill-emerald"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="headline-row">
-              <h3 id="hindsightHeadline">Waiting for signal...</h3>
-              <span id="hindsightThreat" class="threat-badge mono hidden"></span>
-            </div>
-            <p id="hindsightMove" class="move-text move-text-bright">
-              SignalArc recalls historical pricing, hiring, product, and loss signals plus analyst corrections to predict strategic moves early.
-            </p>
-          </div>
-
-          <div>
-            <div class="section-label section-label-emerald">Dated Evidence Recalled</div>
-            <ul id="hindsightCitations" class="cite-list cite-list-bright"></ul>
           </div>
         </div>
 
-        <div class="divider divider-emerald">
-          <div class="section-label section-label-emerald">Recommended Counter-Moves</div>
-          <ul id="hindsightMoves" class="bullet-list bullet-list-bright"></ul>
-
-          <details class="reflect-box">
-            <summary>View raw Hindsight reflect() synthesis</summary>
-            <p id="reflectText" class="mono">No synthesis run yet.</p>
-          </details>
+        <!-- Teach & Improve Card -->
+        <div id="feedbackCard" class="glass feedback-card stagger-4">
+          <div class="feedback-top">
+            <div>
+              <h3 style="margin:0;font-size:17px;">Know something the AI missed?</h3>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--text-2);">Tell it once — a new <strong>violet dot</strong> joins the graph above and updates the prediction automatically.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span id="corrCountBadge" class="pill violet">0 corrections saved</span>
+              <div class="verdict-row">
+                <button id="v-corrected" class="v-btn on-corrected" onclick="setVerdict('corrected')">Fix It</button>
+                <button id="v-validated" class="v-btn" onclick="setVerdict('validated')">Looks Good</button>
+                <button id="v-rejected" class="v-btn" onclick="setVerdict('rejected')">Wrong Call</button>
+              </div>
+            </div>
+          </div>
+          <textarea id="feedbackInput" class="field" rows="3" placeholder="Example: Actually, VeloScale's last 3 lost deals were fintech teams asking for RBI compliance — not healthcare."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn" onclick="prefillCorrection()">Load Demo Correction</button>
+            <button id="feedbackBtn" class="btn btn-violet" onclick="submitFeedback(event)">Save &amp; Reconnect Dots</button>
+          </div>
         </div>
-      </article>
-    </section>
+      </section>
 
-    <section class="bottom-grid">
-      <div class="card bottom-card stack">
-        <div>
-          <span class="eyebrow eyebrow-indigo mono">Closed-Loop Learning</span>
-          <h3>Teach SignalArc (Analyst Correction)</h3>
-          <p class="sub-text">Writes directly into Hindsight so the very next brief adapts immediately.</p>
+      <!-- ==================== VIEW 2: TIMELINE & MONTHLY DOT MAP ==================== -->
+      <section id="view-timeline" class="view-enter hidden" style="display:flex;flex-direction:column;gap:18px;">
+        <div class="glass">
+          <div class="tl-toolbar">
+            <div>
+              <h2 style="margin:0;font-size:20px;">Saved Competitor Timeline</h2>
+              <p style="margin:4px 0 0;color:var(--text-2);font-size:13px;">Browse every clue by month or read the story chronologically.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="seg">
+                <button id="subTabMap" class="seg-btn on-soft" onclick="setTimelineMode('map')">Month Dot Map</button>
+                <button id="subTabList" class="seg-btn" onclick="setTimelineMode('list')">List View</button>
+              </div>
+              <button class="btn" onclick="refreshTimeline()">Refresh</button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;">
+            <input id="vaultSearch" class="field" style="max-width:340px;padding:10px 13px;" placeholder="Search clues, months, or topics…" oninput="renderTimeline()" />
+            <div class="filter-row">
+              <button class="f-chip active" data-f="all" onclick="setFilter('all', this)">All</button>
+              <button class="f-chip" data-f="correction" onclick="setFilter('correction', this)">Corrections</button>
+              <button class="f-chip" data-f="pricing" onclick="setFilter('pricing', this)">Pricing</button>
+              <button class="f-chip" data-f="hiring" onclick="setFilter('hiring', this)">Hiring</button>
+              <button class="f-chip" data-f="product" onclick="setFilter('product', this)">Product</button>
+              <button class="f-chip" data-f="security" onclick="setFilter('security', this)">Security</button>
+              <button class="f-chip" data-f="messaging" onclick="setFilter('messaging', this)">Messaging</button>
+            </div>
+          </div>
         </div>
 
-        <select id="verdictSelect" aria-label="Verdict">
-          <option value="corrected">CORRECTED — Override assumption with field intel</option>
-          <option value="validated">VALIDATED — Confirm this pattern is real</option>
-          <option value="rejected">REJECTED — Mark signal as noise</option>
+        <div class="tl-layout">
+          <div class="glass">
+            <!-- Monthly Swimlane Dot Map -->
+            <div id="timelineMapWrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                <span style="font-size:12.5px;color:var(--text-2);">Each dot is one saved clue placed on its month. <strong style="color:#6ee7b7;">Pulsing green rings</strong> were used in your latest prediction.</span>
+                <span id="mapCount" class="pill">0 dots</span>
+              </div>
+              <div id="swimlaneBox" class="swim-wrap"></div>
+            </div>
+
+            <!-- List View -->
+            <div id="timelineListWrap" class="hidden">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <span style="font-size:12px;color:var(--text-3);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Chronological Story</span>
+                <span id="vaultCount" class="pill">0 clues</span>
+              </div>
+              <div id="vaultList" class="spine"></div>
+            </div>
+          </div>
+
+          <!-- Inline Add Clue -->
+          <div class="glass" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <h3 style="margin:0;font-size:16px;">Add a New Clue</h3>
+              <p style="margin:4px 0 0;font-size:12.5px;color:var(--text-2);">It appears on your timeline and dot graph immediately.</p>
+            </div>
+            <label style="font-size:12px;color:var(--text-2);">Category
+              <select id="addCat" class="field" style="margin-top:5px;padding:10px 12px;">
+                <option value="hiring">Hiring</option>
+                <option value="pricing">Pricing</option>
+                <option value="product">Product</option>
+                <option value="security">Security</option>
+                <option value="messaging">Messaging</option>
+              </select>
+            </label>
+            <label style="font-size:12px;color:var(--text-2);">Source
+              <input id="addSrc" class="field" style="margin-top:5px;padding:10px 12px;" value="Sales Call" />
+            </label>
+            <label style="font-size:12px;color:var(--text-2);">What happened?
+              <textarea id="addSum" class="field" rows="4" style="margin-top:5px;" placeholder="Write a short note about what changed…"></textarea>
+            </label>
+            <button id="addBtn" class="btn btn-primary" onclick="saveClueInline(event)">Save Clue</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: NOTES ==================== -->
+      <section id="view-notes" class="view-enter hidden" style="display:flex;flex-direction:column;gap:18px;">
+        <div class="glass" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 22px;">
+          <div>
+            <h2 style="margin:0;font-size:18px;">Full Reasoning Notes</h2>
+            <p style="margin:3px 0 0;font-size:13px;color:var(--text-2);">The complete plain-English summary written behind the connected-dots diagram.</p>
+          </div>
+          <button class="btn btn-primary" onclick="switchView('dashboard'); document.getElementById('dotsSection').scrollIntoView({behavior:'smooth'}); replayFlow();">↻ View Live Dot Graph</button>
+        </div>
+
+        <div class="notes-grid">
+          <div class="glass">
+            <div class="card-head">
+              <h3 style="margin:0;font-size:16.5px;">What SignalArc Noticed Across History</h3>
+              <span class="pill emerald">Summary</span>
+            </div>
+            <div id="notesSummary" class="notes-prose">Run an analysis on the Dashboard to read the reasoning summary generated from past clues.</div>
+          </div>
+
+          <div class="glass">
+            <div class="card-head">
+              <h3 style="margin:0;font-size:16.5px;">Clues Pulled Into This Forecast</h3>
+              <span id="notesCount" class="pill cyan">0 clues</span>
+            </div>
+            <div id="notesList" style="display:flex;flex-direction:column;gap:9px;max-height:520px;overflow-y:auto;">
+              <div class="empty-box">Once you run an analysis, every past clue that influenced the answer appears here.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div id="floatTip" class="tip-float hidden"></div>
+
+  <!-- Detail Drawer -->
+  <div id="drawerBackdrop" class="backdrop hidden" onclick="closeDrawer()"></div>
+  <aside id="drawer" class="drawer hidden" aria-label="Clue details">
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="drBadge" class="pill emerald">CLUE</span>
+        <button class="btn" style="padding:6px 12px;font-size:12px;" onclick="closeDrawer()">Close</button>
+      </div>
+      <div>
+        <div id="drDate" class="mono" style="font-size:12.5px;color:var(--text-3);">—</div>
+        <div id="drSrc" style="font-size:12.5px;color:var(--text-2);margin-top:4px;"></div>
+      </div>
+      <p id="drText" style="margin:0;font-size:15px;line-height:1.68;color:#f1f5f9;"></p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;padding-top:16px;border-top:1px solid var(--border);">
+      <button class="btn btn-primary" onclick="analyzeFromDrawer(event)">Analyze This Clue</button>
+      <button class="btn" onclick="closeDrawer()">Done</button>
+    </div>
+  </aside>
+
+  <!-- Quick Add Modal -->
+  <div id="modalBackdrop" class="modal-bg hidden" onclick="if(event.target===this) closeAddModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:18px;">Add a New Clue</h3>
+        <button class="btn" style="padding:5px 10px;" onclick="closeAddModal()">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <select id="mCat" class="field" style="padding:10px 12px;">
+          <option value="hiring">Hiring</option>
+          <option value="pricing">Pricing</option>
+          <option value="product">Product</option>
+          <option value="security">Security</option>
+          <option value="messaging">Messaging</option>
         </select>
-
-        <textarea id="feedbackInput" rows="3" placeholder="e.g., Ignore HIPAA healthcare—field calls confirm VeloScale targets RBI-regulated Indian fintechs first..."></textarea>
-
-        <button id="feedbackBtn" class="btn-indigo" onclick="submitFeedback()">Save Lesson to Hindsight &amp; Re-Analyze</button>
+        <input id="mSrc" class="field" style="padding:10px 12px;" value="Sales Call" />
       </div>
-
-      <div class="card bottom-card">
-        <div class="timeline-head">
-          <div>
-            <span class="eyebrow mono">Persistent Store</span>
-            <h3>Memory Timeline</h3>
-          </div>
-          <button class="btn-link" onclick="refreshTimeline()">Refresh</button>
-        </div>
-
-        <div id="timelineList" class="timeline-scroll">
-          <p class="sub-text">No memories loaded yet.</p>
-        </div>
+      <textarea id="mSum" class="field" rows="4" placeholder="Write what changed — SignalArc saves it and connects it in future runs…"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn" onclick="closeAddModal()">Cancel</button>
+        <button id="mBtn" class="btn btn-primary" onclick="saveClueModal(event)">Save Clue</button>
       </div>
-    </section>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status">
+    <span id="toastDot" class="dot live"></span>
+    <span id="toastMsg"></span>
+    <button onclick="hideToast()" style="background:none;border:none;color:var(--text-3);font-size:16px;cursor:pointer;margin-left:auto;">×</button>
+    <div id="toastBar" class="toast-bar"></div>
   </div>
 
   <script>
+    /* ============== CONFIG & STATE ============== */
+    const CAT_META = {
+      correction: { label: 'Your Correction', short: 'Correction', color: '#a78bfa', reason: 'Human insight applied' },
+      pricing:    { label: 'Pricing',         short: 'Pricing',    color: '#fbbf24', reason: 'Pricing pattern' },
+      hiring:     { label: 'Hiring',          short: 'Hiring',     color: '#34d399', reason: 'Team growth clue' },
+      product:    { label: 'Product',         short: 'Product',    color: '#22d3ee', reason: 'Feature shift' },
+      security:   { label: 'Security',        short: 'Security',   color: '#fb7185', reason: 'Compliance move' },
+      messaging:  { label: 'Messaging',       short: 'Messaging',  color: '#94a3b8', reason: 'Positioning shift' },
+      signal:     { label: 'Clue',            short: 'Clue',       color: '#cbd5e1', reason: 'Saved context' },
+    };
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const RING_CIRC = 201.06;
+
     let presets = {};
+    let memories = [];
+    let drawerPool = [];
+    let activeDrawer = null;
+    let lastAnalysis = null;
+    let recalledTexts = new Set();
 
-    function esc(str) {
-      return String(str ?? '').replace(/[&<>"']/g, s => (
-        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]
-      ));
+    let activeView = 'dashboard';
+    let timelineMode = 'map';
+    let activeFilter = 'all';
+    let currentVerdict = 'corrected';
+    let flowMode = 'memory';      // 'memory' | 'blind'
+    let flowScope = 'connected';  // 'connected' | 'all'
+    let displayedFlowNodes = [];
+    let replayTimers = [];
+    let hasAnalyzed = false;
+    let hasCorrected = false;
+    let toastTimer = null;
+    let loadMsgTimer = null;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    function showBanner(msg, type = 'info') {
-      const el = document.getElementById('statusBanner');
-      const cls = type === 'success' ? 'banner-success' : (type === 'error' ? 'banner-error' : '');
-      el.className = `banner ${cls}`.trim();
-      el.textContent = msg;
+    function catOf(m) {
+      if (m.context === 'analyst_correction' || /ANALYST/i.test(String(m.text || ''))) return 'correction';
+      const c = String(m.metadata?.category || '').toLowerCase();
+      return CAT_META[c] ? c : 'signal';
     }
 
-    function threatClass(level) {
+    function fmtDate(ts) {
+      const m = String(ts || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${MONTHS[Math.max(0, Math.min(11, Number(m[2]) - 1))]} ${Number(m[3])}`;
+      if (/correction/i.test(String(ts || ''))) return 'Correction';
+      return String(ts || '').slice(0, 10) || 'Saved';
+    }
+
+    function monthKey(ts) {
+      const m = String(ts || '').match(/^(\d{4}-\d{2})/);
+      return m ? m[1] : null;
+    }
+
+    function shortText(s, max = 72) {
+      const t = String(s || '').replace(/\s+/g, ' ').trim();
+      if (t.length <= max) return t;
+      const cut = t.slice(0, max);
+      const sp = cut.lastIndexOf(' ');
+      return (sp > 36 ? cut.slice(0, sp) : cut) + '…';
+    }
+
+    function poolPut(item) {
+      const i = drawerPool.length;
+      drawerPool.push(item);
+      return i;
+    }
+
+    function isMemoryUsed(m) {
+      if (!recalledTexts.size) return false;
+      const txt = String(m.text || '');
+      return Array.from(recalledTexts).some(r => r && (txt.includes(r.slice(0, 28)) || r.includes(txt.slice(0, 28))));
+    }
+
+    /* ============== RIPPLE, SPARKS, RINGS, TOAST ============== */
+    document.addEventListener('pointerdown', e => {
+      const btn = e.target.closest('.btn');
+      if (!btn || btn.disabled) return;
+      const r = btn.getBoundingClientRect();
+      const s = Math.max(r.width, r.height);
+      const rip = document.createElement('span');
+      rip.className = 'ripple';
+      rip.style.width = rip.style.height = `${s}px`;
+      rip.style.left = `${e.clientX - r.left - s / 2}px`;
+      rip.style.top = `${e.clientY - r.top - s / 2}px`;
+      btn.appendChild(rip);
+      setTimeout(() => rip.remove(), 560);
+    });
+
+    function burstSparks(x, y, colors = ['#34d399', '#22d3ee', '#a78bfa']) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (let i = 0; i < 14; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'spark';
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
+        const dist = 38 + Math.random() * 62;
+        sp.style.left = `${x}px`; sp.style.top = `${y}px`;
+        sp.style.background = colors[i % colors.length];
+        sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 840);
+      }
+    }
+
+    function animateNum(el, target, suffix = '', ms = 780) {
+      const t0 = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - t0) / ms);
+        el.textContent = `${Math.round(target * (1 - Math.pow(1 - p, 3)))}${suffix}`;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function setRing(ringId, numId, pct) {
+      const ring = document.getElementById(ringId);
+      const num = document.getElementById(numId);
+      if (pct === null) { ring.style.strokeDashoffset = String(RING_CIRC); num.textContent = '—'; return; }
+      const c = Math.max(0, Math.min(100, pct));
+      ring.style.strokeDashoffset = String((RING_CIRC * (1 - c / 100)).toFixed(2));
+      animateNum(num, c, '%', 820);
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      const dot = document.getElementById('toastDot');
+      const bar = document.getElementById('toastBar');
+      document.getElementById('toastMsg').textContent = msg;
+      el.className = `toast ${type}`;
+      dot.className = `dot ${type === 'error' ? '' : 'live'}`;
+      dot.style.background = type === 'error' ? '#fb7185' : '';
+      bar.style.animation = 'none'; bar.offsetHeight; bar.style.animation = '';
+      clearTimeout(toastTimer);
+      if (type !== 'error') toastTimer = setTimeout(hideToast, 4100);
+    }
+    function hideToast() { document.getElementById('toast').classList.add('hidden'); }
+
+    /* ============== AMBIENT CANVAS ============== */
+    const ambCanvas = document.getElementById('ambientCanvas');
+    const ambCtx = ambCanvas.getContext('2d');
+    let ambNodes = [], ambPulses = [], ambMouse = { x: -999, y: -999 };
+
+    function resizeAmbient() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      ambCanvas.width = window.innerWidth * dpr;
+      ambCanvas.height = window.innerHeight * dpr;
+      ambCanvas.style.width = `${window.innerWidth}px`;
+      ambCanvas.style.height = `${window.innerHeight}px`;
+      ambCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!ambNodes.length) {
+        const count = Math.min(28, Math.floor((window.innerWidth * window.innerHeight) / 42000));
+        ambNodes = Array.from({ length: count }, () => ({
+          x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+          vx: (Math.random() - 0.5) * 0.24, vy: (Math.random() - 0.5) * 0.24,
+          r: 1.4 + Math.random() * 1.6, c: Math.random() > 0.45 ? '52,211,153' : '34,211,238',
+        }));
+      }
+    }
+    function fireShockwave() { ambPulses.push({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.36, r: 10, a: 0.4 }); }
+    window.addEventListener('resize', resizeAmbient);
+    window.addEventListener('pointermove', e => { ambMouse.x = e.clientX; ambMouse.y = e.clientY; });
+
+    function drawAmbient() {
+      const w = window.innerWidth, h = window.innerHeight;
+      ambCtx.clearRect(0, 0, w, h);
+      ambPulses = ambPulses.filter(p => p.a > 0.01);
+      ambPulses.forEach(p => {
+        p.r += 9; p.a *= 0.96;
+        ambCtx.beginPath(); ambCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ambCtx.strokeStyle = `rgba(52, 211, 153, ${p.a})`; ambCtx.lineWidth = 2; ambCtx.stroke();
+      });
+      ambNodes.forEach((n, i) => {
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+        for (let j = i + 1; j < ambNodes.length; j++) {
+          const m = ambNodes[j], d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 135) {
+            ambCtx.strokeStyle = `rgba(52, 211, 153, ${(1 - d / 135) * 0.09})`;
+            ambCtx.beginPath(); ambCtx.moveTo(n.x, n.y); ambCtx.lineTo(m.x, m.y); ambCtx.stroke();
+          }
+        }
+        const dm = Math.hypot(n.x - ambMouse.x, n.y - ambMouse.y);
+        if (dm < 155) {
+          ambCtx.strokeStyle = `rgba(34, 211, 238, ${(1 - dm / 155) * 0.2})`;
+          ambCtx.beginPath(); ambCtx.moveTo(n.x, n.y); ambCtx.lineTo(ambMouse.x, ambMouse.y); ambCtx.stroke();
+        }
+        ambCtx.beginPath(); ambCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ambCtx.fillStyle = `rgba(${n.c}, 0.4)`; ambCtx.fill();
+      });
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(drawAmbient);
+    }
+
+    /* ============== PRO "CONNECTING THE DOTS" FLOW GRAPH ============== */
+    function clearReplayTimers() { replayTimers.forEach(clearTimeout); replayTimers = []; }
+
+    function setFlowMode(mode) {
+      flowMode = mode;
+      document.getElementById('fm-memory').className = 'seg-btn' + (mode === 'memory' ? ' on-mem' : '');
+      document.getElementById('fm-blind').className = 'seg-btn' + (mode === 'blind' ? ' on-blind' : '');
+      document.getElementById('dotsStage').classList.toggle('mode-blind', mode === 'blind');
+      updateFlowOutputNode();
+      drawFlowLinks();
+    }
+
+    function setFlowScope(scope) {
+      flowScope = scope;
+      document.getElementById('fs-connected').className = 'seg-btn' + (scope === 'connected' ? ' on-soft' : '');
+      document.getElementById('fs-all').className = 'seg-btn' + (scope === 'all' ? ' on-soft' : '');
+      renderFlowGraph();
+    }
+
+    function riskLabel(level) {
       const l = String(level || '').toLowerCase();
-      if (l === 'critical') return 'threat-badge threat-critical mono';
-      if (l === 'high') return 'threat-badge threat-high mono';
-      if (l === 'medium') return 'threat-badge threat-medium mono';
-      return 'threat-badge mono';
+      return {
+        low: ['Low Risk', 'emerald'],
+        medium: ['Watch Closely', 'amber'],
+        high: ['High Alert', 'rose'],
+        critical: ['Critical Move', 'rose'],
+      }[l] || ['Ready', ''];
     }
 
-    function setList(id, items, fallback) {
-      const el = document.getElementById(id);
-      if (!items || !items.length) {
-        el.innerHTML = `<li style="color:#71717a;">${esc(fallback)}</li>`;
+    function updateFlowOutputNode() {
+      const lbl = document.getElementById('outModeLabel');
+      const riskEl = document.getElementById('outRisk');
+      const pctEl = document.getElementById('outPct');
+      const headEl = document.getElementById('outHead');
+      const contEl = document.getElementById('outContrast');
+      const outTag = document.getElementById('colOutTag');
+      const statPill = document.getElementById('flowStatPill');
+
+      if (!lastAnalysis) {
+        lbl.innerHTML = flowMode === 'blind'
+          ? '<span class="f-dot-sm" style="background:#94a3b8;"></span> STANDARD AI (NO MEMORY)'
+          : '<span class="f-dot-sm" style="background:#22d3ee;box-shadow:0 0 8px #22d3ee;"></span> SIGNALARC FORECAST';
+        pctEl.textContent = '—';
+        headEl.textContent = flowMode === 'blind' ? 'Guesses from 1 sentence only' : 'Your prediction will appear here';
+        contEl.innerHTML = memories.length
+          ? `<strong>${memories.length} past clues</strong> are ready to connect. Click <strong>Run Demo</strong> above.`
+          : 'Click <strong>Load</strong> in Step 1, then <strong>Run Demo</strong> to watch the lines connect.';
+        statPill.textContent = memories.length ? `${memories.length} clues ready` : 'Waiting for clues';
+        statPill.className = 'pill emerald';
         return;
       }
-      el.innerHTML = items.map(item => `<li>${esc(item)}</li>`).join('');
+
+      const hb = lastAnalysis.with_hindsight?.brief || {};
+      const sb = lastAnalysis.stateless?.brief || {};
+      const hPct = Math.round((Number(hb.confidence) || 0) * 100);
+      const sPct = Math.round((Number(sb.confidence) || 0) * 100);
+      const lift = hPct - sPct;
+      const usedCount = lastAnalysis.with_hindsight?.recalled_count || 0;
+
+      if (flowMode === 'blind') {
+        const [rl, rc] = riskLabel(sb.threat_level);
+        lbl.innerHTML = '<span class="f-dot-sm" style="background:#fb7185;"></span> STANDARD AI (0 PAST CLUES)';
+        riskEl.textContent = rl; riskEl.className = `pill ${rc}`;
+        riskEl.style.padding = '2px 8px'; riskEl.style.fontSize = '10px';
+        pctEl.textContent = `${sPct}%`;
+        headEl.textContent = sb.headline || '—';
+        contEl.innerHTML = `Missed <strong>${usedCount} past clues</strong>. SignalArc with memory is <strong>${lift >= 0 ? '+' : ''}${lift}%</strong> more confident.`;
+        outTag.textContent = 'No memory';
+        statPill.textContent = '0 clues connected';
+        statPill.className = 'pill rose';
+      } else {
+        const [rl, rc] = riskLabel(hb.threat_level);
+        lbl.innerHTML = '<span class="f-dot-sm" style="background:#22d3ee;box-shadow:0 0 8px #22d3ee;"></span> SIGNALARC FORECAST';
+        riskEl.textContent = rl; riskEl.className = `pill ${rc}`;
+        riskEl.style.padding = '2px 8px'; riskEl.style.fontSize = '10px';
+        pctEl.textContent = `${hPct}%`;
+        headEl.textContent = hb.headline || '—';
+        contEl.innerHTML = `Standard AI guessed <strong>${sPct}%</strong> without memory — <strong>${Math.abs(lift)}% ${lift >= 0 ? 'lower' : 'different'}</strong>.`;
+        outTag.textContent = `${usedCount} linked`;
+        statPill.textContent = `${usedCount} clues connected`;
+        statPill.className = 'pill emerald';
+      }
     }
 
-    function renderCard(prefix, payload) {
-      const brief = payload?.brief || {};
-      const pct = Math.max(0, Math.min(100, Math.round((Number(brief.confidence) || 0) * 100)));
-      document.getElementById(`${prefix}Model`).textContent = payload?.model || 'n/a';
-      document.getElementById(`${prefix}ConfText`).textContent = `${pct}%`;
-      document.getElementById(`${prefix}ConfBar`).style.width = `${pct}%`;
-      document.getElementById(`${prefix}Headline`).textContent = brief.headline || '—';
-      document.getElementById(`${prefix}Move`).textContent = brief.predicted_move || '—';
-
-      const threat = document.getElementById(`${prefix}Threat`);
-      threat.textContent = brief.threat_level || 'unknown';
-      threat.className = threatClass(brief.threat_level);
-
-      setList(`${prefix}Citations`, brief.evidence_citations, 'None (no historical memory)');
-      setList(`${prefix}Moves`, brief.counter_moves, 'No actions suggested.');
-    }
-
-    async function apiJson(url, opts = {}) {
-      const res = await fetch(url, {
-        headers: { 'Content-Type': 'application/json' },
-        ...opts,
+    function pickFlowPastNodes() {
+      // Build ordered list: corrections first so human feedback shines at top, then newest dates
+      const sorted = [...memories].sort((a, b) => {
+        const ac = catOf(a) === 'correction' ? 1 : 0;
+        const bc = catOf(b) === 'correction' ? 1 : 0;
+        if (ac !== bc) return bc - ac;
+        return String(b.timestamp || '').localeCompare(String(a.timestamp || ''));
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
-      return data;
+
+      if (!lastAnalysis) {
+        // Pre-analysis standby: show up to 5 tidy preview dots so users immediately grasp the concept
+        const max = flowScope === 'all' ? sorted.length : Math.min(5, sorted.length);
+        return {
+          shown: sorted.slice(0, max).map(m => ({ m, connected: false })),
+          hiddenCount: Math.max(0, sorted.length - max),
+        };
+      }
+
+      // Match recalled memories directly from latest run
+      const recs = lastAnalysis.with_hindsight?.recalled_memories || [];
+      const connectedList = [];
+      const seenKey = new Set();
+
+      // Prioritize corrections at the top
+      const recSorted = [...recs].sort((a, b) => (catOf(b) === 'correction' ? 1 : 0) - (catOf(a) === 'correction' ? 1 : 0));
+      recSorted.forEach(r => {
+        const k = String(r.text || '').slice(0, 40).toLowerCase();
+        if (!k || seenKey.has(k)) return;
+        seenKey.add(k);
+        connectedList.push({ m: r, connected: true });
+      });
+
+      // Fallback to evidence_citations if recalled_memories came back empty
+      if (!connectedList.length) {
+        (lastAnalysis.with_hindsight?.brief?.evidence_citations || []).forEach(raw => {
+          const s = String(raw || '');
+          const isCorr = /ANALYST|OVERRIDE|CORRECTION/i.test(s);
+          const mt = s.match(/^(\d{4}-\d{2}-\d{2})\s*[—\-:|]\s*(.+)$/);
+          connectedList.push({
+            m: { text: mt ? mt[2] : s, timestamp: mt ? mt[1] : (isCorr ? 'Correction' : ''), context: isCorr ? 'analyst_correction' : 'signal', metadata: { source: 'Cited in forecast' } },
+            connected: true,
+          });
+        });
+      }
+
+      if (flowScope === 'connected') {
+        const maxConn = 6;
+        const shown = connectedList.slice(0, maxConn);
+        const hiddenCount = Math.max(0, memories.length - shown.length);
+        return { shown, hiddenCount };
+      }
+
+      // 'all' scope: show connected first + remaining memories marked softly dashed
+      const remaining = sorted
+        .filter(m => !seenKey.has(String(m.text || '').slice(0, 40).toLowerCase()))
+        .map(m => ({ m, connected: false }));
+      return { shown: [...connectedList, ...remaining], hiddenCount: 0 };
+    }
+
+    function renderFlowGraph() {
+      const pastEl = document.getElementById('flowPastList');
+      const { shown, hiddenCount } = pickFlowPastNodes();
+      displayedFlowNodes = shown;
+
+      document.getElementById('colPastCount').textContent = memories.length ? `${shown.length} of ${memories.length} shown` : '0 saved';
+
+      if (!shown.length) {
+        pastEl.innerHTML = `<div class="empty-box" style="text-align:center;padding:22px 14px;">
+          <div style="font-size:13px;color:var(--text-2);font-weight:600;margin-bottom:5px;">No past clues yet</div>
+          <div style="font-size:12px;margin-bottom:11px;">Load the sample 6-month history so SignalArc has clues to connect.</div>
+          <button class="btn btn-primary" style="padding:7px 14px;font-size:12px;" onclick="seedTimeline(event)">Load Sample Clues</button>
+        </div>`;
+      } else {
+        const cardsHtml = shown.map((entry, idx) => {
+          const m = entry.m;
+          const cat = catOf(m);
+          const meta = CAT_META[cat];
+          const pid = poolPut(m);
+          const cls = ['f-node', cat === 'correction' ? 'is-corr' : '', entry.connected ? '' : (lastAnalysis ? 'is-unused' : '')].filter(Boolean).join(' ');
+          return `
+            <div class="${cls}" id="fn-${idx}" data-fidx="${idx}" style="--node-color:${meta.color};"
+                 onpointerenter="highlightConnection(${idx})" onpointerleave="clearHighlight()"
+                 onclick="openPoolDrawer(${pid})">
+              <span class="port port-out" style="--port-color:${entry.connected || !lastAnalysis ? meta.color : '#475569'};"></span>
+              <div class="f-node-top">
+                <span class="f-cat" style="color:${meta.color};">
+                  <span class="f-dot-sm" style="background:${meta.color};box-shadow:0 0 7px ${meta.color};"></span>
+                  ${esc(meta.short.toUpperCase())}
+                </span>
+                <span class="f-date mono">${esc(fmtDate(m.timestamp))}</span>
+              </div>
+              <div class="f-text">${esc(shortText(m.text, 74))}</div>
+              <div class="f-why">
+                <span>${esc(entry.connected ? `Connected · ${meta.reason}` : (lastAnalysis ? 'Not needed for this clue' : `Ready · ${meta.reason}`))}</span>
+                <span style="color:${entry.connected ? meta.color : 'var(--text-3)'};">${entry.connected ? '●' : '○'}</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        const moreHtml = hiddenCount > 0
+          ? `<button class="more-pill" onclick="setFlowScope('all')">+ Show ${hiddenCount} more saved clues</button>`
+          : (flowScope === 'all' && lastAnalysis ? `<button class="more-pill" onclick="setFlowScope('connected')">Show key connected clues only</button>` : '');
+
+        pastEl.innerHTML = cardsHtml + moreHtml;
+      }
+
+      // Center node update
+      const comp = document.getElementById('competitorInput').value.trim() || 'VeloScale';
+      const sig = document.getElementById('signalInput').value.trim();
+      document.getElementById('hubTarget').textContent = comp;
+      document.getElementById('hubText').innerHTML = sig
+        ? esc(sig)
+        : 'Paste a clue above or click <strong>Run Demo</strong> to watch past clues connect here.';
+
+      updateFlowOutputNode();
+      requestAnimationFrame(() => requestAnimationFrame(drawFlowLinks));
+    }
+
+    function drawFlowLinks() {
+      const stage = document.getElementById('dotsStage');
+      const svg = document.getElementById('flowSvg');
+      if (!stage || !svg) return;
+      const sr = stage.getBoundingClientRect();
+      if (sr.width < 100 || sr.height < 60 || window.innerWidth <= 980) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      svg.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+      svg.setAttribute('width', String(sr.width));
+      svg.setAttribute('height', String(sr.height));
+
+      const hub = document.getElementById('flowNowNode');
+      const out = document.getElementById('flowOutNode');
+      const hr = hub.getBoundingClientRect();
+      const or = out.getBoundingClientRect();
+
+      const hInX = hr.left - sr.left;
+      const hInY = hr.top + hr.height / 2 - sr.top;
+      const hOutX = hr.right - sr.left;
+      const hOutY = hr.top + hr.height / 2 - sr.top;
+      const oInX = or.left - sr.left;
+      const oInY = or.top + or.height / 2 - sr.top;
+
+      const isBlind = flowMode === 'blind';
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let markup = '';
+
+      // Left -> Center Bezier fibers
+      displayedFlowNodes.forEach((entry, idx) => {
+        const el = document.getElementById(`fn-${idx}`);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const x1 = r.right - sr.left;
+        const y1 = r.top + r.height / 2 - sr.top;
+        const spread = displayedFlowNodes.length > 1 ? ((idx / (displayedFlowNodes.length - 1)) - 0.5) * Math.min(hr.height * 0.48, 56) : 0;
+        const x2 = hInX;
+        const y2 = hInY + spread;
+        const dx = Math.max(42, (x2 - x1) * 0.52);
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        const col = CAT_META[catOf(entry.m)].color;
+
+        if (isBlind) {
+          markup += `<path class="flow-wire" data-widx="${idx}" d="${d}" stroke="rgba(251,113,133,0.18)" stroke-width="1.5" stroke-dasharray="5 6" />`;
+        } else if (entry.connected) {
+          // Soft glow halo + sharp core line + traveling glowing light dot + wide hover hit zone
+          markup += `
+            <path class="flow-wire flow-glow" data-widx="${idx}" d="${d}" stroke="${col}" stroke-opacity="0.2" stroke-width="7" />
+            <path class="flow-wire" data-widx="${idx}" d="${d}" stroke="${col}" stroke-opacity="0.88" stroke-width="2.2" />
+            ${!reduceMotion ? `<circle r="3.8" fill="${col}" data-pidx="${idx}">
+              <animateMotion dur="${(2.1 + (idx % 3) * 0.45).toFixed(2)}s" begin="${(idx * 0.25).toFixed(2)}s" repeatCount="indefinite" path="${d}" />
+            </circle>` : ''}
+            <path class="flow-hit" data-widx="${idx}" d="${d}" onpointerenter="highlightConnection(${idx})" onpointerleave="clearHighlight()" onclick="document.getElementById('fn-${idx}').click()" />
+          `;
+        } else {
+          // Standby / unused subtle dashed curve
+          markup += `<path class="flow-wire" data-widx="${idx}" d="${d}" stroke="${lastAnalysis ? 'rgba(148,163,184,0.16)' : `${col}55`}" stroke-width="1.4" stroke-dasharray="4 6" />`;
+        }
+      });
+
+      // Center -> Right Output Beam
+      const bdx = Math.max(40, (oInX - hOutX) * 0.5);
+      const beamD = `M ${hOutX.toFixed(1)} ${hOutY.toFixed(1)} C ${(hOutX + bdx).toFixed(1)} ${hOutY.toFixed(1)}, ${(oInX - bdx).toFixed(1)} ${oInY.toFixed(1)}, ${oInX.toFixed(1)} ${oInY.toFixed(1)}`;
+      if (isBlind) {
+        markup += `<path class="flow-wire" d="${beamD}" stroke="rgba(148,163,184,0.45)" stroke-width="2.4" stroke-dasharray="6 6" />`;
+      } else if (lastAnalysis) {
+        markup += `
+          <defs>
+            <linearGradient id="beamGrad" gradientUnits="userSpaceOnUse" x1="${hOutX}" y1="${hOutY}" x2="${oInX}" y2="${oInY}">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <path class="flow-wire" d="${beamD}" stroke="url(#beamGrad)" stroke-opacity="0.24" stroke-width="10" />
+          <path class="flow-wire" d="${beamD}" stroke="url(#beamGrad)" stroke-width="3.2" />
+          ${!reduceMotion ? `<circle r="4.8" fill="#ffffff">
+            <animateMotion dur="1.7s" repeatCount="indefinite" path="${beamD}" />
+          </circle>` : ''}
+        `;
+      } else {
+        markup += `<path class="flow-wire" d="${beamD}" stroke="rgba(52,211,153,0.32)" stroke-width="2" stroke-dasharray="5 6" />`;
+      }
+
+      svg.innerHTML = markup;
+    }
+
+    function highlightConnection(idx) {
+      if (flowMode === 'blind') return;
+      const entry = displayedFlowNodes[idx];
+      if (!entry) return;
+      const meta = CAT_META[catOf(entry.m)];
+
+      displayedFlowNodes.forEach((_, i) => {
+        const card = document.getElementById(`fn-${i}`);
+        if (card) {
+          card.classList.toggle('is-dim', i !== idx);
+          card.classList.toggle('is-lit', i === idx);
+        }
+      });
+      document.querySelectorAll('#flowSvg [data-widx]').forEach(w => {
+        const hit = Number(w.dataset.widx) === idx;
+        w.style.opacity = hit ? '1' : '0.12';
+        if (hit && !w.classList.contains('flow-glow') && !w.classList.contains('flow-hit')) {
+          w.setAttribute('stroke-width', '3.4');
+        }
+      });
+      document.querySelectorAll('#flowSvg [data-pidx]').forEach(p => {
+        p.style.opacity = Number(p.dataset.pidx) === idx ? '1' : '0.08';
+      });
+      document.getElementById('hoverReadout').innerHTML =
+        `<span class="f-dot-sm" style="background:${meta.color};"></span> <strong>${esc(meta.label)} (${esc(fmtDate(entry.m.timestamp))}):</strong> ${esc(meta.reason)} → click to read full note`;
+    }
+
+    function clearHighlight() {
+      displayedFlowNodes.forEach((_, i) => {
+        const card = document.getElementById(`fn-${i}`);
+        if (card) { card.classList.remove('is-dim', 'is-lit'); }
+      });
+      document.querySelectorAll('#flowSvg [data-widx]').forEach(w => {
+        w.style.opacity = '';
+        if (!w.classList.contains('flow-glow') && !w.classList.contains('flow-hit')) {
+          w.setAttribute('stroke-width', w.getAttribute('stroke-dasharray') ? '1.4' : '2.2');
+        }
+      });
+      document.querySelectorAll('#flowSvg [data-pidx]').forEach(p => { p.style.opacity = ''; });
+      document.getElementById('hoverReadout').textContent = 'Hover any dot or line to trace the connection · Click to read full note';
+    }
+
+    function replayFlow() {
+      clearReplayTimers();
+      if (flowMode === 'blind') setFlowMode('memory');
+      if (!displayedFlowNodes.length) { renderFlowGraph(); return; }
+
+      const hub = document.getElementById('flowNowNode');
+      const out = document.getElementById('flowOutNode');
+
+      // Dim all briefly so each dot lights up in a clean left-to-right wave
+      displayedFlowNodes.forEach((_, i) => {
+        const card = document.getElementById(`fn-${i}`);
+        if (card) { card.classList.add('is-dim'); card.classList.remove('is-lit'); }
+      });
+      hub.classList.add('is-dim');
+      out.classList.add('is-dim');
+
+      displayedFlowNodes.forEach((entry, i) => {
+        replayTimers.push(setTimeout(() => {
+          const card = document.getElementById(`fn-${i}`);
+          if (card) {
+            card.classList.remove('is-dim');
+            if (entry.connected || !lastAnalysis) card.classList.add('is-lit');
+          }
+          document.querySelectorAll(`#flowSvg [data-widx="${i}"]`).forEach(w => { w.style.opacity = '1'; });
+        }, 140 + i * 170));
+      });
+
+      const hubDelay = 260 + displayedFlowNodes.length * 170;
+      replayTimers.push(setTimeout(() => {
+        hub.classList.remove('is-dim');
+        hub.classList.remove('hub-pulse'); hub.offsetHeight; hub.classList.add('hub-pulse');
+      }, hubDelay));
+
+      replayTimers.push(setTimeout(() => {
+        out.classList.remove('is-dim');
+        out.classList.add('is-lit');
+        if (lastAnalysis) {
+          const pct = Math.round((Number(lastAnalysis.with_hindsight?.brief?.confidence) || 0) * 100);
+          animateNum(document.getElementById('outPct'), pct, '%', 650);
+        }
+      }, hubDelay + 340));
+
+      replayTimers.push(setTimeout(() => {
+        displayedFlowNodes.forEach((_, i) => {
+          const card = document.getElementById(`fn-${i}`);
+          if (card) card.classList.remove('is-lit', 'is-dim');
+        });
+        out.classList.remove('is-lit');
+        clearHighlight();
+      }, hubDelay + 1250));
+    }
+
+    // Keep SVG wires aligned smoothly on resize
+    const stageObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => { if (activeView === 'dashboard') requestAnimationFrame(drawFlowLinks); })
+      : null;
+    if (stageObserver) stageObserver.observe(document.getElementById('dotsStage'));
+    window.addEventListener('resize', () => { moveNavPill(); if (activeView === 'dashboard') requestAnimationFrame(drawFlowLinks); });
+
+    /* ============== MONTHLY SWIMLANE DOT MAP (TIMELINE TAB) ============== */
+    function renderSwimlaneMap(hits) {
+      const box = document.getElementById('swimlaneBox');
+      document.getElementById('mapCount').textContent = `${hits.length} ${hits.length === 1 ? 'dot' : 'dots'}`;
+      if (!hits.length) {
+        box.innerHTML = `<div class="empty-box">${memories.length ? 'No clues match your filter.' : 'No clues saved yet. Load sample history on the Dashboard.'}</div>`;
+        return;
+      }
+
+      // Compute visible month columns cleanly (default Jun–Dec 2026 + any extra months in data)
+      const baseMonths = ['2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];
+      const moSet = new Set(baseMonths);
+      hits.forEach(m => { const k = monthKey(m.timestamp); if (k) moSet.add(k); });
+      const moList = Array.from(moSet).sort();
+
+      const lanes = ['correction','pricing','hiring','product','security','messaging','signal']
+        .filter(cat => cat !== 'signal' || hits.some(m => catOf(m) === 'signal'));
+
+      const head = `<div class="swim-head">
+        <div style="text-align:left;">Category</div>
+        ${moList.map(k => {
+          const mm = Number(k.split('-')[1]) - 1;
+          return `<div>${MONTHS[mm] || k}</div>`;
+        }).join('')}
+      </div>`;
+
+      const rows = lanes.map(cat => {
+        const meta = CAT_META[cat];
+        const laneHits = hits.filter(m => catOf(m) === cat);
+        const cells = moList.map(mk => {
+          const cellHits = laneHits.filter(m => {
+            const k = monthKey(m.timestamp);
+            return k ? k === mk : mk === moList[moList.length - 1];
+          });
+          return `<div class="swim-cell">
+            ${cellHits.map(m => {
+              const pid = poolPut(m);
+              const used = isMemoryUsed(m);
+              return `<span class="s-dot ${used ? 'used' : ''}" style="background:${meta.color};"
+                        onpointerenter="showFloatTip(event, ${pid}, ${used})" onpointerleave="hideFloatTip()"
+                        onclick="openPoolDrawer(${pid})"></span>`;
+            }).join('')}
+          </div>`;
+        }).join('');
+
+        return `<div class="swim-row">
+          <div class="swim-row-line" style="background:${meta.color};"></div>
+          <div class="swim-label"><span class="f-dot-sm" style="background:${meta.color};box-shadow:0 0 8px ${meta.color};"></span>${esc(meta.short)}</div>
+          ${cells}
+        </div>`;
+      }).join('');
+
+      box.innerHTML = `<div class="swim-table" style="--mo-count:${moList.length};">${head}${rows}</div>`;
+    }
+
+    function showFloatTip(e, pid, used) {
+      const m = drawerPool[pid]; if (!m) return;
+      const meta = CAT_META[catOf(m)];
+      const tip = document.getElementById('floatTip');
+      tip.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <strong style="color:${meta.color};">${esc(meta.label)}</strong>
+          <span class="mono" style="color:var(--text-3);">${esc(fmtDate(m.timestamp))}</span>
+        </div>
+        <div>${esc(shortText(m.text, 125))}</div>
+        ${used ? '<div style="margin-top:5px;color:#6ee7b7;font-size:11px;font-weight:700;">● Used in latest prediction</div>' : ''}`;
+      tip.style.left = `${Math.min(window.innerWidth - 295, e.clientX + 14)}px`;
+      tip.style.top = `${Math.min(window.innerHeight - 130, e.clientY + 14)}px`;
+      tip.classList.remove('hidden');
+    }
+    function hideFloatTip() { document.getElementById('floatTip').classList.add('hidden'); }
+
+    /* ============== NAVIGATION, STEPS & DRAWERS ============== */
+    function moveNavPill() {
+      const btn = document.getElementById(`tab-${activeView}`);
+      const pill = document.getElementById('navPill');
+      if (!btn || !pill) return;
+      pill.style.width = `${btn.offsetWidth}px`;
+      pill.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+    }
+
+    function switchView(view) {
+      activeView = view;
+      ['dashboard', 'timeline', 'notes'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        document.getElementById(`tab-${v}`).classList.toggle('active', v === view);
+      });
+      moveNavPill();
+      if (view === 'dashboard') requestAnimationFrame(() => requestAnimationFrame(drawFlowLinks));
+    }
+
+    function setTimelineMode(mode) {
+      timelineMode = mode;
+      document.getElementById('subTabMap').className = 'seg-btn' + (mode === 'map' ? ' on-soft' : '');
+      document.getElementById('subTabList').className = 'seg-btn' + (mode === 'list' ? ' on-soft' : '');
+      document.getElementById('timelineMapWrap').classList.toggle('hidden', mode !== 'map');
+      document.getElementById('timelineListWrap').classList.toggle('hidden', mode !== 'list');
+    }
+
+    function updateSteps() {
+      const s1 = memories.length > 0, s2 = hasAnalyzed, s3 = hasCorrected || memories.some(m => catOf(m) === 'correction');
+      const setS = (id, state, n) => {
+        const el = document.getElementById(id);
+        el.className = `step-item ${state}`;
+        el.querySelector('.step-badge').textContent = state === 'done' ? '✓' : String(n);
+      };
+      setS('step1', s1 ? 'done' : 'active', 1);
+      setS('step2', s2 ? 'done' : (s1 ? 'active' : ''), 2);
+      setS('step3', s3 ? 'done' : (s2 ? 'active' : ''), 3);
+      document.getElementById('step1Sub').textContent = s1 ? `${memories.length} clues saved` : 'Add 10 past clues';
+      document.getElementById('stepRailFill').style.width = `${(s1 ? 34 : 0) + (s2 ? 33 : 0) + (s3 ? 33 : 0)}%`;
+    }
+
+    function openPoolDrawer(idx) { if (drawerPool[idx]) openDrawer(drawerPool[idx]); }
+    function openDrawer(m) {
+      activeDrawer = m;
+      const meta = CAT_META[catOf(m)];
+      const b = document.getElementById('drBadge');
+      b.textContent = meta.label;
+      b.style.color = meta.color; b.style.borderColor = `${meta.color}66`; b.style.background = `${meta.color}1c`;
+      document.getElementById('drDate').textContent = m.timestamp || 'Saved clue';
+      document.getElementById('drSrc').textContent = m.metadata?.source ? `Source: ${m.metadata.source}` : '';
+      document.getElementById('drText').textContent = m.text || '';
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('drawer').classList.remove('hidden');
+    }
+    function closeDrawer() { document.getElementById('drawerBackdrop').classList.add('hidden'); document.getElementById('drawer').classList.add('hidden'); }
+    function analyzeFromDrawer(e) {
+      if (!activeDrawer) return;
+      document.getElementById('signalInput').value = activeDrawer.text || '';
+      closeDrawer(); switchView('dashboard'); runAnalyze(e);
+    }
+
+    function openAddModal() { document.getElementById('modalBackdrop').classList.remove('hidden'); document.getElementById('mSum').focus(); }
+    function closeAddModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+
+    function setFilter(f, btn) {
+      activeFilter = f;
+      document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      const q = (document.getElementById('vaultSearch').value || '').trim().toLowerCase();
+      const hits = memories.filter(m => {
+        const c = catOf(m);
+        if (activeFilter !== 'all' && c !== activeFilter) return false;
+        if (q) return `${m.text || ''} ${m.timestamp || ''} ${CAT_META[c].label}`.toLowerCase().includes(q);
+        return true;
+      });
+      renderSwimlaneMap(hits);
+      document.getElementById('vaultCount').textContent = `${hits.length} ${hits.length === 1 ? 'clue' : 'clues'}`;
+      const list = document.getElementById('vaultList');
+      list.innerHTML = hits.length
+        ? hits.map((m, i) => {
+            const meta = CAT_META[catOf(m)], pid = poolPut(m);
+            return `<div class="tl-item ${catOf(m) === 'correction' ? 'corr' : ''}" style="animation-delay:${Math.min(i * 40, 320)}ms" onclick="openPoolDrawer(${pid})">
+              <span class="tl-node" style="background:${meta.color};color:${meta.color};"></span>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+                <span class="pill" style="color:${meta.color};border-color:${meta.color}55;background:${meta.color}18;font-size:11px;">${esc(meta.label)}</span>
+                <span class="mono" style="font-size:11.5px;color:var(--text-3);">${esc(String(m.timestamp || '').slice(0, 10))}</span>
+              </div>
+              <div style="font-size:13.5px;line-height:1.52;color:#e5edf8;">${esc(m.text || '')}</div>
+            </div>`;
+          }).join('')
+        : `<div class="empty-box">${memories.length ? 'No clues match your search.' : 'No clues saved yet. Go to Dashboard and click Load.'}</div>`;
+    }
+
+    function setVerdict(v) {
+      currentVerdict = v;
+      ['corrected', 'validated', 'rejected'].forEach(k => {
+        document.getElementById(`v-${k}`).className = 'v-btn' + (k === v ? ` on-${k}` : '');
+      });
+    }
+
+    /* ============== API CALLS ============== */
+    async function api(url, opts = {}) {
+      const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || `Request failed (${r.status})`);
+      return d;
     }
 
     async function refreshStatus() {
-      const h = await apiJson('/health');
-      const badge = document.getElementById('modeBadge');
-      const llmNote = h.mock_llm ? ' · MOCK LLM' : '';
+      const h = await api('/health');
+      const pill = document.getElementById('modePill');
+      const dot = document.getElementById('modeDot');
+      const txt = document.getElementById('modeText');
       if (h.hindsight_mode === 'cloud') {
-        badge.textContent = `HINDSIGHT CLOUD · ${h.hindsight_bank}${llmNote}`;
-        badge.className = 'pill pill-cloud mono';
+        pill.className = 'status-pill live'; dot.className = 'dot live';
+        txt.textContent = h.mock_llm ? 'Connected · Mock' : 'Live Cloud';
       } else {
-        badge.textContent = `LOCAL DEMO MODE${llmNote}`;
-        badge.className = 'pill pill-local mono';
+        pill.className = 'status-pill local'; dot.className = 'dot local';
+        txt.textContent = 'Local Mode';
       }
     }
 
     async function refreshTimeline() {
-      try {
-        const data = await apiJson('/api/timeline');
-        document.getElementById('countBadge').textContent = `${data.count} memories`;
-        const container = document.getElementById('timelineList');
-        if (!data.items || !data.items.length) {
-          container.innerHTML = '<p class="sub-text">No memories yet. Click "1. Seed 6-Mo Timeline".</p>';
-          return;
-        }
-        container.innerHTML = data.items.map(item => {
-          const isCorr = item.context === 'analyst_correction' || String(item.text).includes('ANALYST');
-          const cardCls = isCorr ? 'mem-card mem-card-corr' : 'mem-card';
-          const tagHtml = isCorr
-            ? '<span class="mem-tag mem-tag-corr mono">CORRECTION</span>'
-            : `<span class="mem-tag mono">${esc(item.metadata?.category || item.type || 'signal')}</span>`;
-          return `
-            <div class="${cardCls}">
-              <div class="mem-top">
-                ${tagHtml}
-                <span class="mem-date mono">${esc(item.timestamp || '')}</span>
-              </div>
-              <p class="mem-body">${esc(item.text || '')}</p>
-            </div>`;
-        }).join('');
-      } catch (e) {
-        showBanner(e.message, 'error');
-      }
+      drawerPool = [];
+      const data = await api('/api/timeline');
+      memories = data.items || [];
+      const corr = memories.filter(m => catOf(m) === 'correction').length;
+      document.getElementById('tabCount').textContent = String(memories.length);
+      document.getElementById('corrCountBadge').textContent = `${corr} ${corr === 1 ? 'correction' : 'corrections'} saved`;
+      renderTimeline();
+      renderFlowGraph();
+      updateSteps();
     }
 
-    async function seedTimeline() {
-      const btn = document.getElementById('seedBtn');
-      btn.disabled = true;
-      btn.textContent = 'Seeding...';
+    async function seedTimeline(ev) {
+      const btn = document.getElementById('step1Btn');
+      btn.disabled = true; btn.textContent = 'Loading…';
       try {
-        const data = await apiJson('/api/seed', { method: 'POST' });
-        showBanner(`Seeded ${data.seeded_count} historical signals into ${data.mode} memory.`, 'success');
+        const res = await api('/api/seed', { method: 'POST' });
+        if (ev) burstSparks(ev.clientX, ev.clientY);
         await refreshTimeline();
-      } catch (e) {
-        showBanner(e.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '1. Seed 6-Mo Timeline';
-      }
+        showToast(`Loaded ${res.seeded_count} past clues.`);
+      } catch (e) { showToast(e.message, 'error'); }
+      finally { btn.disabled = false; btn.textContent = memories.length ? 'Reload' : 'Load'; }
     }
 
-    function loadDemoTrigger(autoRun = false) {
+    function fillClue(txt) {
+      document.getElementById('signalInput').value = txt;
+      document.getElementById('hubText').textContent = txt;
+      document.getElementById('signalInput').focus();
+    }
+
+    function loadDemoClue(autoRun, ev) {
       const t = presets.demo_trigger_signal;
-      if (t) {
-        document.getElementById('competitorInput').value = t.competitor;
-        document.getElementById('signalInput').value = t.summary;
-      }
-      if (autoRun) runAnalyze();
+      if (!t) { showToast('Sample clue is not ready yet.', 'error'); return; }
+      document.getElementById('competitorInput').value = t.competitor;
+      document.getElementById('signalInput').value = t.summary;
+      if (autoRun) runAnalyze(ev);
+      else renderFlowGraph();
     }
 
     function prefillCorrection() {
       const c = presets.demo_analyst_correction;
-      if (c) {
-        document.getElementById('verdictSelect').value = c.verdict || 'corrected';
-        document.getElementById('feedbackInput').value = c.correction_note;
-        showBanner('Loaded analyst correction below — click "Save Lesson to Hindsight & Re-Analyze" to demo live learning.', 'info');
-      }
+      if (!c) { showToast('Demo correction is not ready yet.', 'error'); return; }
+      setVerdict(c.verdict || 'corrected');
+      document.getElementById('feedbackInput').value = c.correction_note;
+      document.getElementById('feedbackInput').focus();
+      showToast('Demo correction ready — click Save & Reconnect Dots.');
+    }
+    function jumpToCorrection() {
+      prefillCorrection();
+      document.getElementById('feedbackCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    async function runAnalyze() {
+    async function runAnalyze(ev) {
       const competitor = document.getElementById('competitorInput').value.trim() || 'VeloScale';
       const latest_signal = document.getElementById('signalInput').value.trim();
-      if (!latest_signal) {
-        showBanner('Enter a clue or click "2. Trigger Dec 18 Clue & Compare" first.', 'error');
-        return;
-      }
+      if (!latest_signal) { showToast('Enter a clue first or click Run Demo.', 'error'); return; }
+
       const btn = document.getElementById('analyzeBtn');
-      btn.disabled = true;
-      btn.textContent = 'Comparing...';
+      const banner = document.getElementById('loadingBanner');
+      const loadTxt = document.getElementById('loadingText');
+      const msgs = ['Searching past clues in memory…', 'Connecting dates, pricing, and hiring patterns…', 'Comparing with a standard AI…'];
+      let mi = 0;
+
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Connecting…';
+      banner.classList.remove('hidden'); loadTxt.textContent = msgs[0];
+      loadMsgTimer = setInterval(() => { mi = (mi + 1) % msgs.length; loadTxt.textContent = msgs[mi]; }, 1350);
+      fireShockwave();
+
       try {
-        const data = await apiJson('/api/analyze', {
+        const d = await api('/api/analyze', {
           method: 'POST',
           body: JSON.stringify({ competitor, latest_signal }),
         });
-        renderCard('stateless', data.stateless);
-        renderCard('hindsight', data.with_hindsight);
-        const pill = document.getElementById('recalledPill');
-        pill.textContent = `${data.with_hindsight.recalled_count} recalled`;
-        pill.classList.remove('hidden');
-        document.getElementById('reflectText').textContent = data.with_hindsight.reflect_summary || '';
-        showBanner(`Analysis complete (${data.hindsight_mode} mode).`, 'success');
+        lastAnalysis = d;
+        hasAnalyzed = true;
+
+        const hb = d.with_hindsight?.brief || {};
+        const sb = d.stateless?.brief || {};
+        const hPct = Math.round((Number(hb.confidence) || 0) * 100);
+        const sPct = Math.round((Number(sb.confidence) || 0) * 100);
+        const lift = hPct - sPct;
+        const recs = d.with_hindsight?.recalled_memories || [];
+        recalledTexts = new Set(recs.map(x => String(x.text || '')));
+
+        // Update flow graph in With Memory / Key Clues mode & trigger wave animation
+        flowMode = 'memory'; flowScope = 'connected';
+        document.getElementById('fm-memory').className = 'seg-btn on-mem';
+        document.getElementById('fm-blind').className = 'seg-btn';
+        document.getElementById('fs-connected').className = 'seg-btn on-soft';
+        document.getElementById('fs-all').className = 'seg-btn';
+        document.getElementById('dotsStage').classList.remove('mode-blind');
+        renderFlowGraph();
+        renderTimeline();
+
+        // Update Comparison cards
+        setRing('arcRing', 'arcPct', hPct);
+        setRing('baseRing', 'basePct', sPct);
+        const [hrl, hrc] = riskLabel(hb.threat_level);
+        const [brl, brc] = riskLabel(sb.threat_level);
+        document.getElementById('arcThreat').textContent = hrl; document.getElementById('arcThreat').className = `pill ${hrc}`;
+        document.getElementById('baseThreat').textContent = brl; document.getElementById('baseThreat').className = `pill ${brc}`;
+        document.getElementById('arcRecalledPill').textContent = `${d.with_hindsight?.recalled_count || 0} clues used`;
+        document.getElementById('arcRecalledPill').classList.remove('hidden');
+        document.getElementById('arcHead').textContent = hb.headline || '—';
+        document.getElementById('arcMove').textContent = hb.predicted_move || '—';
+        document.getElementById('baseHead').textContent = sb.headline || '—';
+        document.getElementById('baseMove').textContent = sb.predicted_move || '—';
+        document.getElementById('baseCites').textContent = (sb.evidence_citations || []).length
+          ? sb.evidence_citations.join(' · ')
+          : '0 past clues — guessing from one message alone.';
+        document.getElementById('arcMoves').innerHTML = (hb.counter_moves || []).length
+          ? hb.counter_moves.map((mv, i) => `<li style="animation-delay:${i * 75}ms"><span class="move-num">${i + 1}</span><span>${esc(mv)}</span></li>`).join('')
+          : '<li style="color:var(--text-3);">No suggested actions returned.</li>';
+
+        const delta = document.getElementById('deltaBanner');
+        document.getElementById('deltaText').textContent = `Connected ${d.with_hindsight?.recalled_count || 0} clues — ${Math.abs(lift)}% ${lift >= 0 ? 'higher' : 'different'} confidence than standard AI.`;
+        delta.classList.remove('hidden');
+
+        // Notes tab
+        document.getElementById('notesSummary').textContent = d.with_hindsight?.reflect_summary || 'No summary returned.';
+        document.getElementById('notesCount').textContent = `${recs.length} clues`;
+        document.getElementById('notesList').innerHTML = recs.length
+          ? recs.map(x => {
+              const isCorr = catOf(x) === 'correction', pid = poolPut(x);
+              return `<div class="cite-card ${isCorr ? 'corr' : ''}" onclick="openPoolDrawer(${pid})">
+                <span class="cite-date mono">${esc(fmtDate(x.timestamp || (isCorr ? 'Correction' : 'Clue')))}</span>
+                <span>${esc(x.text || '')}</span>
+              </div>`;
+            }).join('')
+          : '<div class="empty-box">No memory clues recalled yet.</div>';
+
+        if (ev) burstSparks(ev.clientX, ev.clientY, ['#10b981', '#22d3ee']);
+        updateSteps();
+        setTimeout(replayFlow, 140);
+        showToast('Dots connected — try toggling No Memory to compare.');
       } catch (e) {
-        showBanner(e.message, 'error');
+        showToast(e.message, 'error');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Analyze Side-by-Side';
+        clearInterval(loadMsgTimer);
+        banner.classList.add('hidden');
+        btn.disabled = false; btn.textContent = 'Analyze Move';
       }
     }
 
-    async function submitFeedback() {
+    async function submitFeedback(ev) {
       const note = document.getElementById('feedbackInput').value.trim();
-      if (!note) {
-        showBanner('Type a correction or click "3. Load Analyst Correction".', 'error');
-        return;
-      }
+      if (!note) { showToast('Write a quick correction first or click Load Demo Correction.', 'error'); return; }
       const btn = document.getElementById('feedbackBtn');
-      btn.disabled = true;
-      btn.textContent = 'Saving & Re-Analyzing...';
+      btn.disabled = true; btn.textContent = 'Saving…';
       try {
-        await apiJson('/api/feedback', {
+        await api('/api/feedback', {
           method: 'POST',
           body: JSON.stringify({
             competitor: document.getElementById('competitorInput').value.trim() || 'VeloScale',
-            verdict: document.getElementById('verdictSelect').value,
+            verdict: currentVerdict,
             correction_note: note,
           }),
         });
+        hasCorrected = true;
+        if (ev) burstSparks(ev.clientX, ev.clientY, ['#a78bfa', '#34d399', '#22d3ee']);
         await refreshTimeline();
         if (document.getElementById('signalInput').value.trim()) {
           await runAnalyze();
-          showBanner('Analyst correction persisted to Hindsight and SignalArc brief updated.', 'success');
+          document.getElementById('dotsSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
-          showBanner('Analyst correction saved to Hindsight memory.', 'success');
+          showToast('Correction saved as a violet dot.');
         }
-      } catch (e) {
-        showBanner(e.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Save Lesson to Hindsight & Re-Analyze';
-      }
+      } catch (e) { showToast(e.message, 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Save & Reconnect Dots'; }
     }
+
+    async function saveClue(cat, src, summary, btnId, ev) {
+      if (!summary) { showToast('Please write a short clue first.', 'error'); return false; }
+      const btn = document.getElementById(btnId);
+      btn.disabled = true;
+      try {
+        await api('/api/signals', {
+          method: 'POST',
+          body: JSON.stringify({
+            competitor: document.getElementById('competitorInput').value.trim() || 'VeloScale',
+            category: cat, source: src || 'Sales Call', summary,
+          }),
+        });
+        if (ev) burstSparks(ev.clientX, ev.clientY);
+        await refreshTimeline();
+        showToast('New clue added to your timeline and dot graph.');
+        return true;
+      } catch (e) { showToast(e.message, 'error'); return false; }
+      finally { btn.disabled = false; }
+    }
+
+    async function saveClueModal(ev) {
+      const ok = await saveClue(document.getElementById('mCat').value, document.getElementById('mSrc').value.trim(), document.getElementById('mSum').value.trim(), 'mBtn', ev);
+      if (ok) { document.getElementById('mSum').value = ''; closeAddModal(); }
+    }
+    async function saveClueInline(ev) {
+      const ok = await saveClue(document.getElementById('addCat').value, document.getElementById('addSrc').value.trim(), document.getElementById('addSum').value.trim(), 'addBtn', ev);
+      if (ok) document.getElementById('addSum').value = '';
+    }
+
+    /* ============== BOOT ============== */
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeAddModal(); } });
+    document.getElementById('signalInput').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runAnalyze(); } });
+
+    resizeAmbient();
+    drawAmbient();
+    setRing('arcRing', 'arcPct', null);
+    setRing('baseRing', 'basePct', null);
+    moveNavPill();
+    renderFlowGraph();
 
     (async () => {
       try {
         await refreshStatus();
-        presets = await apiJson('/api/demo-presets');
+        presets = await api('/api/demo-presets');
         await refreshTimeline();
       } catch (e) {
-        showBanner(`Startup check failed: ${e.message}`, 'error');
+        showToast(`Could not connect: ${e.message}`, 'error');
       }
     })();
   </script>
